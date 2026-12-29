@@ -1,6 +1,6 @@
 """Builds campaign_breakeven.xlsx from outputs/results.json, as set out in ANALYSIS_PLAN.md section 8.
 
-Usage:  python -I 03_workbook.py
+Usage:  python 03_workbook.py
 Pasted values come from 02_effects.py. Live formulas recompute break-even, profit, opt-out break-even and
 rule-1 verdicts when the yellow inputs on the Summary sheet are edited. If the workbook and the script
 disagree, the script wins. openpyxl stores formulas without values; Excel computes them on open.
@@ -230,9 +230,9 @@ note(S, 2, "A US retailer's 2008 test: 64,000 customers, spend over the 2 weeks 
      + " Sources, glossary and colour legend: About.", 7)
 put(S, 4, 1, "Script verdict at the base case only (30% margin, $0.00 cost)", "bold")
 put(S, 5, 1, "Verdict (fixed: at your inputs, read rule 1 in row 22)")
-put(S, 5, 2, "=" + P["Verdict at the base case (30% margin, $0.00 cost)"])
+put(S, 5, 2, VERDICT.replace("Womens", "Women's").replace("Mens", "Men's"), "pasted")
 put(S, 6, 1, "Lead e-mail L")
-put(S, 6, 2, "=" + P["Lead e-mail L"])
+put(S, 6, 2, EM[L], "pasted")
 hold = R["holdout"]
 if hold["applies"]:
     # Plan section 6: n assumes far more are mailed; with n_c mailed, hold out n*n_c/(n_c - n). For a total base N,
@@ -242,9 +242,14 @@ if hold["applies"]:
     n_r = math.ceil(n_h / 100) * 100
     hold_text = (f"Every send keeps a holdout: about {n_r:,} customers not e-mailed for {hold['weeks']} weeks if far more "
                  f"are mailed (80% power to detect ${hold['d']:.2f} per customer, one-sided 2.5%). With n_c mailed, hold "
-                 f"out {n_r:,} × n_c ÷ (n_c − {n_r:,}), e.g. about {round(held, -2):,.0f} of {base:,} in total "
+                 f"out n × n_c ÷ (n_c − n) with n = {n_h:,.0f} before rounding, e.g. about {round(held, -2):,.0f} of {base:,} in total "
                  f"({round(base - held, -2):,.0f} mailed). Below about "
-                 f"{math.ceil(hold['N_needed'] / 100) * 100:,} customers in total, 80% power is out of reach.")
+                 f"{math.ceil(hold['N_needed'] / 100) * 100:,} customers in total, 80% power is out of reach. Sized on this "
+                 f"file's 2-week spend SD (${hold['sd_pooled']:.2f}): re-estimate the SD and d (24% of mean spend) on your own "
+                 "8-week, net-of-returns data. Post hoc: each held-out customer forgoes about "
+                 f"{100 * 0.30 * R['spend'][L]['point']:.0f}¢ of profit per send (about ${round(n_r * 0.30 * R['spend'][L]['point'], -1):,.0f} "
+                 f"for {n_r:,}; ${round(round(held, -2) * 0.30 * R['spend'][L]['point'], -2):,.0f} for the {round(held, -2):,.0f} in the "
+                 f"{base:,} example), if each send lifts as this one did.")
 else:
     hold_text = (f"Do not send keeps no holdout. A follow-up test needs about "
                  f"{math.ceil(hold['followup_n_per_arm'] / 100) * 100:,} customers per arm (δ = ${hold['d']:.2f}).")
@@ -253,7 +258,7 @@ note(S, 7, hold_text, 7)
 put(S, 9, 1, "Inputs: edit the yellow cells", "bold")
 put(S, 10, 1, "Contribution margin m on incremental spend")
 put(S, 10, 2, 0.30, "input", PCT1)
-put(S, 11, 1, "Cost per contact c ($)")
+put(S, 11, 1, "Cost per contact (message) c (2008 US $)")
 put(S, 11, 2, 0.00, "input", COST_IN)
 put(S, 12, 1, "Profit lost per opt-out V ($): three illustrative values")
 for j, v in enumerate([10, 25, 50]):
@@ -267,7 +272,7 @@ wb.defined_names["Cost"] = DefinedName("Cost", attr_text="Summary!$B$11")
 put(S, 15, 1, "Blanket send: each e-mail to everyone, live at your inputs", "bold")
 heads(S, 15, 2, [EM[e] for e in EMAILS])
 labels = {16: "Δ spend per customer, point (pasted)",
-          17: "Break-even cost per contact if the point estimate is exactly right (not proven): m × Δ",
+          17: "Break-even cost per contact if the point estimate is exactly right (best estimate, not tested): m × Δ",
           18: "  unadjusted 95% interval, low: m × lo(250)",
           19: "  unadjusted 95% interval, high: m × hi(250)",
           20: "Most you can pay per contact with profit proven: c* (Holm-corrected)",
@@ -518,7 +523,9 @@ about = [
     ("Data: Kevin Hillstrom, MineThatData E-Mail Analytics and Data Mining Challenge (2008), "
      "http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv", None),
     (f"Data SHA-256: {R['data_sha256']}", None),
-    (f"Analysis plan locked at commit {R['plan_commit']}, before any arm comparison.", None),
+    (f"Analysis plan locked at commit {R['plan_commit']}, before any outcome was compared between arms (arm sizes and "
+     "balance were checked first). The commit times are the author's own (self-attested).", None),
+    ("Repository (plan, memo, scripts): https://github.com/Paarth01/campaign-incrementality. Live dashboard: https://paarth01.github.io/campaign-incrementality/dashboard.html", None),
     ("", None),
     ("Colour legend", "bold"),
     ("Yellow fill, blue text: an input you may edit (Summary only).", "input"),
@@ -543,7 +550,9 @@ about = [
      "random half of the data (half A) and measured on the other half (half B).", None),
     ("r*: the share of customers contacted in one send who would have to opt out to wipe out its profit, given V.", None),
     ("Rules 1-4: rule 1 blanket send; rule 2 targeted send; rule 3 not proven or do not send; rule 4 which e-mail. Rules "
-     "and section numbers refer to ANALYSIS_PLAN.md in the repository.", None),
+     "and section numbers refer to ANALYSIS_PLAN.md in the repository (link above).", None),
+    ("Stage B (ANALYSIS_PLAN.md: the same break-even logic on X5 RetailHero's randomised SMS campaign) is not in "
+     "this repository.", None),
     ("Profit is linear in margin and cost, so the live values stay exact when the inputs are edited.", None),
     ("Capped-spend and Welch results appear only in the script output (results.json).", None),
     ("", None),

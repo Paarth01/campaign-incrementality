@@ -19,7 +19,7 @@ LEVELS = {"new": "New customers", "existing": "Existing customers", "mens_only":
           "Phone": "Phone buyers", "Multichannel": "Multichannel buyers", "1-3": "1–3 months ago",
           "4-6": "4–6 months ago", "7-12": "7–12 months ago", "<100": "Under $100",
           "100-350": "$100–350", "350+": "$350 and over"}
-NAME = {"Mens": "Men's", "Womens": "Women's", "none": "no"}
+GETS = {"Mens": "the Men's e-mail", "Womens": "the Women's e-mail", "none": "no e-mail"}
 
 
 def interval(d, keys=("point", "lo250", "hi250")):
@@ -28,7 +28,7 @@ def interval(d, keys=("point", "lo250", "hi250")):
 
 t2 = R["T2"]
 t2_def = ("No targeting found: the chosen policy equals C" if t2["no_targeting_found"] else
-          "Past-year spend: " + "; ".join(f"{LEVELS[l].lower()} get {NAME[e]}" for l, e in t2["policy"].items())
+          GROUPS[t2["chosen_group"]] + ": " + "; ".join(f"{LEVELS[l].lower()} get {GETS[e]}" for l, e in t2["policy"].items())
           + " (chosen on half the data, tested on the other half)")
 data = {
     "verdict": R["decision"]["verdict"],
@@ -51,7 +51,7 @@ data = {
                   "shareC": R[t]["raw"].get("share_contacted_C", 1.0 if R["comparator_sends_L"] else 0.0),
                   "holmP": R[t]["raw"]["holm_p"], "wins": R[t]["wins"]}
                  for t, d in [("T1", "Each customer gets the e-mail for the category they bought before; "
-                                     "\"both\" buyers get " + NAME[R["lead_email"]]), ("T2", t2_def)]],
+                                     "\"both\" buyers get " + GETS[R["T1"]["policy"]["both"]]), ("T2", t2_def)]],
     "heterogeneity": {"tests": len(R["heterogeneity"]),
                       "minAdjusted": min(h["bh_adjusted"] for h in R["heterogeneity"]),
                       "anySignificant": any(h["bh_significant"] for h in R["heterogeneity"])},
@@ -67,5 +67,5 @@ block = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</"
 html, k = re.subn(r'(<script id="data" type="application/json">).*?(</script>)',
                   lambda m: m.group(1) + block + m.group(2), html, flags=re.S)
 assert k == 1, "data block not found in dashboard.html"
-page.write_text(html, encoding="utf-8")
+page.write_text(html, encoding="utf-8", newline="\n")
 print("wrote the data block of dashboard.html")
