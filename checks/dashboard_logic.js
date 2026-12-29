@@ -11,7 +11,7 @@ const main = html.match(/<script>\r?\n([\s\S]*?)<\/script>/)[1];
 const cut = (a, b) => main.slice(main.indexOf(a), main.indexOf(b));
 const F = new Function("dataTxt", "const D = JSON.parse(dataTxt);\n" + cut('const E = ["Mens"', "const NS =")
   + cut("const MINUS", "const $ =") + cut("const other", "const S =") + cut("// ---------- formatting", "// ---------- small DOM")
-  + "\nreturn { D, usd, profit, rule1, rStar, holdoutSize, holdout, testPerArm, policyGain };")(dataTxt);
+  + "\nreturn { D, usd, profit, rule1, rStar, holdoutSize, holdout, testPerArm, policyGain, costPerContact, shareOfAttributed };")(dataTxt);
 
 let n = 0, bad = 0;
 const ok = (cond, msg) => { n++; if (!cond) { bad++; console.log("FAIL", msg); } };
@@ -33,7 +33,7 @@ E.forEach((e) => Object.entries(R.grid[e]).filter(([m]) => /^\d/.test(m)).forEac
 // opt-out break-even r* at V = 10, 25, 50
 E.forEach((e) => Object.entries(R.optout_breakeven[e]).forEach(([vk, vals]) => {
   const got = F.rStar(e, 0.3, 0, +vk.slice(2));
-  ["point", "lo250", "hi250"].forEach((k, i) => ok(close(got[i], vals[k]), `r* ${e} ${vk} ${k}`));
+  ["point", "lo250", "hi250"].forEach((k, i) => ok(vals[k] === "none" ? got[i] === "none" : close(got[i], vals[k]), `r* ${e} ${vk} ${k}`));
 }));
 // targeted-policy gains at 30% and every listed cost
 ["T1", "T2"].forEach((t, i) => (R[t].other_costs || []).forEach((oc) => {
@@ -48,6 +48,15 @@ const h = F.holdout(200000, free.n);
 ok(close(h.held, free.n * h.mailed / (h.mailed - free.n)), "finite-base holdout = n * n_c / (n_c - n)");
 ok(close(F.testPerArm(R.holdout.d), R.holdout.followup_n_per_arm), "follow-up test size per arm");
 ok(Math.abs(F.holdoutSize(0.3, 0.15).n - 7100) < 50, "plan's paid-channel example: $0.15 at 30% gives about 7,100");
+// opt-outs as a cost per contact (section 6: r × V) feed the paid-channel holdout line
+const k4 = F.costPerContact(0, 4, 25);
+ok(close(k4, 0.10), "4 opt-outs per 1,000 at V = $25 cost 10 cents per contact");
+ok(F.costPerContact(0.05, null, 25) === 0.05 && F.costPerContact(0.05, 4, null) === 0.05, "no opt-out cost unless both r and V are set");
+ok(Math.abs(F.holdout(200000, F.holdoutSize(0.3, k4).n).held - 17500) < 100, "holdout at 4 opt-outs per 1,000, V = $25, base 200,000 is about 17,500");
+// incremental share of attributed revenue = lift / (1 + lift), so its interval maps from the relative-lift interval
+const sh = F.shareOfAttributed(F.D.relativeLift.Mens), A = F.D.attribution;
+ok(Math.abs(sh.point - A.incremental.point / A.attributed) < 1e-3, "share point = incremental / attributed");
+ok(sh.lo > A.incremental.lo250 / A.attributed && sh.hi < A.incremental.hi250 / A.attributed, "share interval narrower than the fixed-denominator one");
 // no "-$0" at any slider position
 let negZero = 0;
 for (let mi = 5; mi <= 60; mi++) for (let ci = 0; ci <= 100; ci++) E.forEach((e) => ["point", "lo250", "hi250"].forEach((k) => {

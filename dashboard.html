@@ -9,16 +9,18 @@
   color-scheme: light;
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
-  --s1: #257de0; --s2: #f47230; --good: #0aac23; --bad: #dc3c3d;
-  --muted: #d6d6d6; --muted-ink: #0b0b0b; --focus: #257de0;
+  --s1: #257de0; --s2: #e0601c; --good: #0aac23; --warn: #b77b00; --bad: #dc3c3d;
+  --muted: #d6d6d6; --muted-ink: #0b0b0b; --focus: #257de0; --field: #8a8a8a;
+  --band1: #ececec; --band2: #d4d4d4; --band3: #b9b9b9; --tint-good: rgba(10,172,35,.12);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
-    --s1: #338ced; --s2: #e76624; --good: #0aac23; --bad: #dc3c3d;
-    --muted: #474747; --muted-ink: #ffffff; --focus: #338ced;
+    --s1: #338ced; --s2: #e76624; --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d;
+    --muted: #474747; --muted-ink: #ffffff; --focus: #338ced; --field: #7a7a7a;
+    --band1: #2a2a2a; --band2: #383838; --band3: #4a4a4a; --tint-good: rgba(10,172,35,.20);
   }
 }
 * { box-sizing: border-box; }
@@ -28,41 +30,65 @@ main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
 a { color: var(--ink); }
 h1 { font-size: 24px; margin: 0 0 4px; }
 h2 { font-size: 16px; margin: 0 0 2px; }
+h3 { font-size: 14px; margin: 0 0 6px; }
 p { margin: 0; }
 .hint { color: var(--ink2); font-size: 12.5px; }
 .label { color: var(--ink2); font-size: 12px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.banner { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--bad); font-weight: 600; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: flex-end; }
 .page-head .hint { max-width: 760px; }
 .links { font-size: 13px; color: var(--ink2); }
 .verdict { margin: 16px 0 0; padding: 12px 16px; }
-.verdict strong { display: block; font-size: 17px; margin-top: 2px; }
+#verdict { display: block; font-size: 17px; margin-top: 2px; }
 .verdict .hint { margin-top: 4px; }
-.controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end;
+details > summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; margin-top: 10px; }
+details.why > summary { font-weight: 600; color: var(--ink); }
+.checklist { display: grid; grid-template-columns: minmax(170px, auto) 1fr; gap: 4px 14px; margin-top: 10px; font-size: 13px; }
+.checklist .k { color: var(--ink2); }
+.checklist .status { display: block; font-size: 13px; }
+.checklist .status strong { margin: 0 6px 0 4px; }
+.checklist .ico { display: inline-block; }
+.terms { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 4px 14px; margin: 8px 0 0; font-size: 12.5px; }
+.terms dt { font-weight: 600; } .terms dd { margin: 0; color: var(--ink2); }
+.controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-end;
   background: var(--page); padding: 12px 0; margin-top: 8px; border-bottom: 1px solid var(--border); }
-.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
-.controls output { color: var(--ink); font-weight: 600; }
-.controls input[type=range] { width: 190px; accent-color: var(--ink2); }
-.controls input[type=number] { width: 120px; padding: 4px 6px; font: inherit; color: var(--ink);
-  background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; }
-.controls .dollar { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
-.controls button { font: inherit; font-size: 13px; padding: 6px 12px; color: var(--ink); background: var(--surface);
+.controls label, .inline-control { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
+output { color: var(--ink); font-weight: 600; }
+input[type=range] { width: 190px; accent-color: var(--ink2); }
+input[type=number] { width: 120px; padding: 4px 6px; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--field); border-radius: 6px; }
+.dollar { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+button { font: inherit; font-size: 13px; padding: 6px 12px; color: var(--ink); background: var(--surface);
   border: 1px solid var(--axis); border-radius: 6px; cursor: pointer; }
+.row2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin: 16px 0 0; }
+.meter-row { margin-top: 10px; }
+.meter-row + .meter-row { border-top: 1px solid var(--grid); padding-top: 10px; }
+.meter-row p { margin-top: 3px; }
+.meter-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink2); margin-top: 10px; }
+.meter-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.summary { margin-top: 8px; }
+.summary p + p { margin-top: 6px; }
+.share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+textarea { width: 100%; min-height: 90px; margin-top: 8px; font: 12px/1.4 ui-monospace, monospace; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 6px; }
 .kpis { display: grid; grid-template-columns: minmax(250px, 1fr) 2.3fr; gap: 16px; margin: 16px 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .hero-value { font-size: 52px; font-weight: 600; line-height: 1.1; margin: 10px 0 6px; }
 .tile .value { font-size: 24px; font-weight: 600; margin: 6px 0 2px; }
-.status { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 14px; }
+.cmp { margin-top: 6px; font-size: 12.5px; color: var(--ink); }
+.status { display: flex; align-items: baseline; gap: 6px; font-size: 14px; flex-wrap: wrap; }
 .ico { font-weight: 700; width: 1em; text-align: center; }
-.ico.good { color: var(--good); } .ico.bad { color: var(--bad); }
+.ico.good { color: var(--good); } .ico.bad { color: var(--bad); } .ico.warn { color: var(--warn); } .ico.neutral { color: var(--ink2); }
 figure { margin: 16px 0 0; }
 figcaption .hint { margin-top: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12.5px; margin: 12px 0 2px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .line-key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.swatch.round { border-radius: 50%; }
 .bg-Mens { background: var(--s1); } .bg-Womens { background: var(--s2); }
 .bg-neutral { background: var(--ink2); } .bg-muted { background: var(--muted); }
+.bg-band1 { background: var(--band1); } .bg-band2 { background: var(--band2); } .bg-band3 { background: var(--band3); } .bg-ink { background: var(--ink); }
 .chart { width: 100%; margin-top: 6px; }
 svg { display: block; overflow: visible; }
 svg text { font-family: inherit; }
@@ -76,43 +102,74 @@ svg text { font-family: inherit; }
 .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .ref-label { font-size: 11px; fill: var(--ink2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .cursor { stroke: var(--ink2); stroke-width: 1; }
-.fill-Mens { fill: var(--s1); } .fill-Womens { fill: var(--s2); } .fill-neutral { fill: var(--ink2); }
-.stroke-Mens { stroke: var(--s1); } .stroke-Womens { stroke: var(--s2); } .stroke-neutral { stroke: var(--ink2); }
+.fill-Mens { fill: var(--s1); } .fill-Womens { fill: var(--s2); } .fill-neutral { fill: var(--ink2); } .fill-muted { fill: var(--muted); }
+.fill-band1 { fill: var(--band1); } .fill-band2 { fill: var(--band2); } .fill-band3 { fill: var(--band3); } .fill-ink { fill: var(--ink); }
+.stroke-Mens { stroke: var(--s1); } .stroke-Womens { stroke: var(--s2); } .stroke-neutral { stroke: var(--ink2); } .stroke-ink { stroke: var(--ink); }
 .ring { stroke: var(--surface); stroke-width: 2; }
 .hollow { fill: var(--surface); stroke-width: 2; }
 .hit { fill: transparent; cursor: default; }
 .hit:focus { outline: none; }
 .hit:focus-visible { stroke: var(--focus); stroke-width: 1.5; }
-.tip { position: fixed; z-index: 10; display: none; pointer-events: none; width: max-content; max-width: 340px; padding: 8px 10px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 12px;
-  box-shadow: 0 6px 20px rgba(0,0,0,.14); }
+.dim { opacity: .25; }
+.row-label.quiet { fill: var(--ink2); }
+.tip { position: fixed; z-index: 10; display: none; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
 .tip .head { color: var(--ink2); margin-bottom: 4px; }
 .tip .row { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; }
 .tip .row .line-key { flex: none; transform: translateY(-3px); }
 .tip .v { font-weight: 600; font-size: 13px; color: var(--ink); white-space: nowrap; min-width: 46px; }
 .tip .s { color: var(--ink2); flex: 1; }
-.segbar { display: flex; gap: 2px; height: 28px; margin-top: 10px; }
-.seg { display: flex; align-items: center; padding: 0 8px; border-radius: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.seg.base { background: var(--muted); color: var(--muted-ink); }
-.seg.inc { color: #0b0b0b; }  /* near-black on the series blue/orange clears 4.5:1 in both modes */
-.attr-head { margin-top: 10px; font-size: 14px; }
-details summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; margin-top: 10px; }
+.funnel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+.frow { margin-top: 10px; }
+.frow .fname { font-size: 12.5px; font-weight: 600; }
+.fbar { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 12px; color: var(--ink2); }
+.fbar i { display: inline-block; height: 10px; border-radius: 2px; flex: none; }
+.fdiff { font-size: 12.5px; margin-top: 2px; }
+.badge { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--axis); border-radius: 999px; font-size: 11.5px; color: var(--ink2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chips label { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1px solid var(--axis); border-radius: 999px; font-size: 12px; cursor: pointer; }
+.chips input { margin: 0; accent-color: var(--ink2); }
+.chips label:has(input:checked) { border-color: var(--ink); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--grid); padding: 4px 10px; text-align: right; }
 th { color: var(--ink2); font-weight: 600; }
 th:first-child, td:first-child, .left { text-align: left; }
+.grid-table td { padding: 3px; }
+.grid-table button { width: 100%; min-width: 74px; padding: 6px 6px; text-align: center; line-height: 1.25; font-size: 12px; border-color: var(--grid); }
+.grid-table button.proven { background: var(--tint-good); }
+.grid-table button[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.grid-table button[aria-current="true"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.grid-table .state { display: block; font-size: 11px; color: var(--ink2); }
+.grid-table td.limits { text-align: left; color: var(--ink2); font-size: 11.5px; white-space: nowrap; }
+.section-head { font-size: 15px; margin: 28px 0 0; color: var(--ink2); font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.print-only { display: none; }
 footer { margin-top: 24px; color: var(--ink2); font-size: 12.5px; }
 footer p + p { margin-top: 6px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .kpis { grid-template-columns: 1fr; } .hero-value { font-size: 44px; }
+  .kpis, .row2, .funnel { grid-template-columns: 1fr; } .hero-value { font-size: 44px; }
   .controls { position: static; }
   main { padding: 16px 12px 40px; } .card { padding: 14px; }
+  button, .chips label { min-height: 40px; }
+}
+@media (max-width: 400px) { .checklist, .terms { grid-template-columns: 1fr; } }
+@media print {
+  :root { color-scheme: light; --page: #fff; --surface: #fff; --ink: #000; --ink2: #444; --grid: #ddd; --axis: #bbb;
+    --s1: #257de0; --s2: #e0601c; --muted: #d6d6d6; --muted-ink: #000; --band1: #ececec; --band2: #d4d4d4; --band3: #b9b9b9; }
+  .controls, .share, #tip, #copyFallback, details > summary { display: none !important; }
+  .print-only { display: block; margin-bottom: 10px; font-size: 12px; }
+  svg, .meter-row, .tile, tr, .checklist > div { break-inside: avoid; }
+  .table-wrap { overflow: visible; } .grid-table td.limits { white-space: normal; } .grid-table button { min-width: 58px; padding: 4px 3px; white-space: nowrap; }
+  main { padding: 0; }
 }
 </style>
 </head>
 <body>
 <main>
+  <div class="print-only" id="printHead"></div>
+  <div class="banner" id="selfcheck" role="alert" hidden></div>
   <header class="page-head">
     <div>
       <h1>Does the e-mail pay?</h1>
@@ -121,68 +178,133 @@ footer p + p { margin-top: 6px; }
     <nav class="links" aria-label="Project files"><a href="https://github.com/Paarth01/campaign-incrementality/blob/main/MEMO.md">Memo</a> · <a href="campaign_breakeven.xlsx">Workbook</a> · <a href="https://github.com/Paarth01/campaign-incrementality/blob/main/ANALYSIS_PLAN.md">Analysis plan</a> · <a href="https://github.com/Paarth01/campaign-incrementality">Repository</a></nav>
   </header>
 
-  <section class="card verdict">
-    <span class="label">Script verdict at the base case (30% margin, $0 per message; it does not change with the inputs below)</span>
+  <section class="card verdict" aria-labelledby="verdictLabel">
+    <span class="label" id="verdictLabel">Script verdict at the base case (30% margin, $0 per message; it does not change with the inputs below)</span>
     <strong id="verdict"></strong>
     <p class="hint" id="verdictNote"></p>
+    <details class="why" id="why" open>
+      <summary>Why this verdict holds (rules fixed before any outcome was compared)</summary>
+      <div class="checklist" id="checklist"></div>
+      <p class="hint" style="margin-top:10px">Extra spend per customer, unadjusted 95% bootstrap range. The black tick marks the Holm floor that rule 1 uses for c*: below the range's low end for the e-mail tested first, equal to it for the other.</p>
+      <div class="chart" id="chartStrip"></div>
+      <details><summary>Terms used on this page</summary><dl class="terms" id="terms"></dl></details>
+    </details>
   </section>
 
   <form class="controls" id="controls" aria-label="Inputs" onsubmit="return false">
-    <label for="m">Contribution margin, net of returns <output id="mOut" for="m"></output>
+    <label for="m">Contribution margin, net of returns <output id="mOut" for="m" aria-live="off"></output>
       <input type="range" id="m" min="5" max="60" step="1" value="30"></label>
-    <label for="c">Cost per message (2008 US cents) <output id="cOut" for="c"></output>
+    <label for="c">Cost per message (2008 US cents) <output id="cOut" for="c" aria-live="off"></output>
       <input type="range" id="c" min="0" max="50" step="0.5" value="0"></label>
     <label for="v">Profit lost per opt-out (V)
       <span class="dollar">$<input type="number" id="v" min="1" max="1000" step="1" value="25"></span></label>
+    <label for="o">Your opt-outs per 1,000 sends (optional)
+      <input type="number" id="o" min="0" max="1000" step="0.1" placeholder="not set"></label>
     <label for="base">Customer base (for the holdout)
       <input type="number" id="base" min="1000" step="1000" value="200000"></label>
     <button type="button" id="reset">Reset to base case</button>
   </form>
+
+  <section class="row2" aria-label="At your inputs">
+    <div class="card">
+      <h2>What-if at your inputs</h2>
+      <p class="hint">An illustration: the pre-registered rule-1 formula at your margin and cost per contact (message cost plus, if you enter them, opt-outs × V; the plan's section 6 treats r × V as a cost per contact). The base-case verdict above does not change.</p>
+      <div id="meter"></div>
+      <div class="meter-legend" aria-hidden="true">
+        <span><i class="swatch bg-band1"></i>proven to pay</span>
+        <span><i class="swatch bg-band2"></i>pays on the best estimate, not proven</span>
+        <span><i class="swatch bg-band3"></i>loses money on the best estimate</span>
+        <span><i class="swatch bg-ink" style="width:3px"></i>your cost per contact</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What this means at your inputs</h2>
+      <div class="summary" id="summary"></div>
+      <div class="share">
+        <button type="button" id="copyLink">Copy link to this view</button>
+        <button type="button" id="copySummary">Copy summary</button>
+        <button type="button" id="printBtn">Print / save as PDF</button>
+      </div>
+      <textarea id="copyFallback" readonly hidden aria-label="Text to copy"></textarea>
+      <p class="hint" id="copyStatus" role="status"></p>
+    </div>
+  </section>
 
   <section class="kpis" aria-label="Headline figures">
     <div class="card">
       <div class="label" id="heroLabel"></div>
       <div class="hero-value" id="heroValue"></div>
       <p class="hint" id="heroSub"></p>
+      <p class="cmp" id="heroCmp"></p>
     </div>
     <div class="tiles">
       <div class="card tile"><div class="label" id="tSpendLabel"></div><div class="value" id="tSpend"></div><p class="hint" id="tSpendSub"></p></div>
-      <div class="card tile"><div class="label" id="tCstarLabel"></div><div class="value" id="tCstar"></div><p class="hint" id="tCstarSub"></p></div>
-      <div class="card tile"><div class="label">Rule 1 at your inputs (profit proven?)</div><div id="tRule" aria-live="polite"></div></div>
-      <div class="card tile"><div class="label" id="tOptLabel"></div><div class="value" id="tOpt"></div><p class="hint" id="tOptSub"></p></div>
-      <div class="card tile"><div class="label" id="tHoldLabel"></div><div class="value" id="tHold"></div><p class="hint" id="tHoldSub"></p></div>
+      <div class="card tile"><div class="label" id="tCstarLabel"></div><div class="value" id="tCstar"></div><p class="hint" id="tCstarSub"></p><p class="cmp" id="tCstarCmp"></p></div>
+      <div class="card tile"><div class="label" id="tOptLabel"></div><div class="value" id="tOpt"></div><div id="tOptMeter"></div><p class="hint" id="tOptSub"></p><p class="cmp" id="tOptCmp"></p></div>
     </div>
   </section>
 
+  <figure class="card" aria-labelledby="funnelTitle">
+    <figcaption>
+      <h2 id="funnelTitle">What the e-mail changed, per 1,000 customers mailed</h2>
+      <p class="hint">Grey: customers not mailed; colour: customers mailed. Visits and buyers are supporting (secondary) results with Newcombe 95% intervals: no decision rests on them. Spend is the primary result.</p>
+    </figcaption>
+    <div class="funnel" id="funnel"></div>
+    <p class="hint" id="funnelNote" style="margin-top:10px"></p>
+    <details><summary>Table view</summary><div class="table-wrap" id="tableFunnel"></div></details>
+  </figure>
+
   <figure class="card" aria-labelledby="profitTitle">
     <figcaption>
-      <h2 id="profitTitle">Profit per 1,000 customers as the cost per message rises</h2>
+      <h2 id="profitTitle">Profit per 1,000 customers as the cost per contact rises</h2>
       <p class="hint" id="profitHint"></p>
     </figcaption>
     <div class="legend" id="profitLegend"></div>
     <div class="chart" id="chartProfit"></div>
-    <details><summary>Table view</summary><div id="tableProfit"></div></details>
+    <details><summary>Table view</summary><div class="table-wrap" id="tableProfit"></div></details>
   </figure>
+
+  <figure class="card" aria-labelledby="gridTitle">
+    <figcaption>
+      <h2 id="gridTitle">Scenario grid: the pre-registered margin × cost sensitivity</h2>
+      <p class="hint">Profit per 1,000 customers by margin and cost per contact (clicking a cell sets the message cost). ✓ = rule 1 passes (profit proven); ~ and ✕ = rule 1 fails, with best-estimate profit positive or not. The spend-cap check and rule 3 were applied at the base case only. Click a cell to set the sliders.</p>
+    </figcaption>
+    <div class="chips" role="radiogroup" aria-label="E-mail shown in the grid" id="gridPick"></div>
+    <div class="table-wrap" id="gridBox"></div>
+    <p class="hint" id="gridNote" style="margin-top:6px"></p>
+  </figure>
+
+  <section class="card" aria-labelledby="learnTitle" style="margin-top:16px">
+    <h2 id="learnTitle">Cost of learning more: holdout and next tests</h2>
+    <p class="hint">Holdout and follow-up sizes use the plan's formulas (sections 4b and 6), not new inference; the cost of measuring and the targeting-test sizes are post hoc. 80% power; the holdout is read one-sided at 2.5%; spread of spend $15.04 from this file's 2-week data: re-estimate it on your own 8-week data. Eight weeks is a judgement call.</p>
+    <div class="inline-control" style="margin-top:10px">
+      <label for="delta"><span id="deltaLabel">Smallest lift per customer to detect (δ, free channel)</span> <output id="deltaOut" for="delta" aria-live="off"></output></label>
+      <input type="range" id="delta" min="0.1" max="1" step="0.05" value="0.25">
+    </div>
+    <div class="status" style="margin-top:10px"><strong id="learnValue"></strong></div>
+    <p class="hint" id="learnSub" style="margin-top:4px"></p>
+    <h3 style="margin-top:14px">Next tests</h3>
+    <ul class="hint" id="nextTests" style="margin:4px 0 0;padding-left:18px"></ul>
+    <div class="inline-control" style="margin-top:10px">
+      <label for="gain">Targeting gain worth confirming ($ profit per 1,000 customers)</label>
+      <input type="number" id="gain" min="1" max="1000" step="1" value="50">
+    </div>
+  </section>
+
+  <h2 class="section-head">Explore: supporting evidence</h2>
 
   <figure class="card" aria-labelledby="levelTitle">
     <figcaption>
-      <h2 id="levelTitle">Break-even cost per message by customer group</h2>
-      <p class="hint">Margin × extra spend per customer: the most a message could cost for a group if a channel matched this e-mail's lift. Dots are best estimates; lines are unadjusted 95% intervals, not corrected for the 28 estimates (14 customer-group levels × 2 e-mails), so they rank groups for the next test and are not a reason to target. A negative value means spend may fall. Keyboard: Tab into the chart, then use the arrow keys.</p>
+      <h2 id="levelTitle">Break-even cost per contact by customer group</h2>
+      <span class="badge">Descriptive (pre-declared) · 28 uncorrected estimates · not targeting advice</span>
+      <p class="hint" id="levelNote" style="margin-top:6px"></p>
+      <p class="hint" style="margin-top:4px">Margin × extra spend per customer: the most a contact could cost for a group if a channel matched this e-mail's lift. Dots (Men's, upper line) and squares (Women's, lower line) are best estimates; lines are unadjusted 95% intervals (14 customer-group levels × 2 e-mails), so they rank groups for the next test and are not a reason to target. A negative value means spend may fall. Keyboard: Tab into the chart, then use the arrow keys.</p>
+      <p class="hint" id="levelCstar" style="margin-top:4px"></p>
     </figcaption>
-    <div class="legend"><span><i class="swatch bg-Mens"></i>Men's e-mail</span><span><i class="swatch bg-Womens"></i>Women's e-mail</span></div>
+    <div class="chips" role="radiogroup" aria-label="Focus on one customer group" id="focusPick"></div>
+    <div class="legend"><span><i class="swatch round bg-Mens"></i>Men's e-mail (dot, upper line)</span><span><i class="swatch bg-Womens"></i>Women's e-mail (square, lower line)</span><span><i class="swatch bg-ink" style="width:2px"></i>c* (all customers)</span></div>
     <div class="chart" id="chartLevels"></div>
-    <details><summary>Table view</summary><div id="tableLevels"></div></details>
-  </figure>
-
-  <figure class="card" aria-labelledby="attrTitle">
-    <figcaption>
-      <h2 id="attrTitle"></h2>
-      <p class="hint">Revenue, not profit; it does not depend on the inputs.</p>
-    </figcaption>
-    <p class="attr-head" id="attrHead"></p>
-    <div class="segbar" id="segbar" role="img"></div>
-    <div class="legend" id="attrLegend"></div>
-    <details><summary>Table view</summary><div id="tableAttr"></div></details>
+    <details><summary>Table view</summary><div class="table-wrap" id="tableLevels"></div></details>
   </figure>
 
   <figure class="card" aria-labelledby="polTitle">
@@ -191,19 +313,29 @@ footer p + p { margin-top: 6px; }
       <p class="hint" id="polHint"></p>
     </figcaption>
     <div class="chart" id="chartPolicies"></div>
-    <p class="hint" id="hetNote" style="margin-top:8px"></p>
-    <details><summary>Table view</summary><div id="tablePolicies"></div></details>
+    <details><summary>Table view</summary><div class="table-wrap" id="tablePolicies"></div></details>
+  </figure>
+
+  <figure class="card" aria-labelledby="bridgeTitle">
+    <figcaption>
+      <h2 id="bridgeTitle"></h2>
+      <p class="hint">From what a dashboard that credits every purchase by a mailed customer would show, to the profit the e-mail caused at your inputs. The first three bars are revenue, not profit; whiskers are unadjusted 95% ranges.</p>
+    </figcaption>
+    <p class="cmp" id="bridgeHead"></p>
+    <div class="chart" id="chartBridge"></div>
+    <details><summary>Table view</summary><div class="table-wrap" id="tableBridge"></div></details>
   </figure>
 
   <footer>
-    <p><strong>How it works.</strong> Customers were randomly sent a men's e-mail, a women's e-mail or nothing, so the gap in spend is caused by the e-mail. Profit = margin × extra spend − cost per message. Rule 1: an e-mail passes at your inputs only if its profit is positive and the cost is below c*, its break-even after correcting for testing two e-mails (Holm), and it was not downgraded when each customer's spend was capped at $362.20. Intervals are unadjusted 95% percentile-bootstrap intervals (10,000 resamples within each experiment arm); an interval above $0 is not by itself a pass. The holdout uses this file's 2-week spread of spend ($15.04) at 80% power, one-sided 2.5%: re-estimate it on your own 8-week data.</p>
-    <p>The analysis followed a plan locked in git (<code id="commit"></code>; the commit time is self-attested) before any outcome was compared between arms. Numbers come from <code>outputs/results.json</code>, written by <code>02_effects.py</code>; <code>04_dashboard.py</code> copies them into this page. If this page and the script disagree, the script wins. Not covered: opt-outs, long-run effects and real margins.</p>
-    <p>"Proven" means it passes rule 1: above zero at the 5% level after correcting for two e-mails, a statistical bar, not certainty. This page was added after the analysis and is not part of the pre-registered plan: the plan applies rule 3 (do not send, or test a paid channel first) at the base case only; here it, and the holdout that follows from it, are applied at your inputs as an illustration.</p>
+    <p><strong>How it works.</strong> Customers were randomly sent a men's e-mail, a women's e-mail or nothing, so the gap in spend is caused by the e-mail. Profit = margin × extra spend − cost per contact (the message cost, plus opt-outs × V if you enter them). Rule 1: an e-mail passes at your inputs only if its profit is positive and the cost is below c*, its break-even after correcting for testing two e-mails (Holm), and it was not downgraded when each customer's spend was capped at $362.20. Spend and profit intervals are unadjusted 95% percentile-bootstrap intervals (10,000 resamples within each experiment arm, or within arm × level for customer groups and targeted policies); visit and buyer intervals are Newcombe 95% intervals. An interval above $0 is not by itself a pass.</p>
+    <p>The analysis followed a plan locked in git (<code id="commit"></code>; the commit time is self-attested) before any outcome was compared between arms. Numbers come from <code>outputs/results.json</code>, written by <code>02_effects.py</code>; <code>04_dashboard.py</code> copies them into this page, and the page checks its own formulas against them on load. If this page and the script disagree, the script wins. Not covered: opt-outs (this test did not measure them; enter your own rate above), long-run effects, other channels, sending frequency and real margins.</p>
+    <p>"Proven" means it passes rule 1: above zero at the two-sided 5% level (one-sided 2.5%) after correcting for two e-mails, a statistical bar, not certainty. This page was added after the analysis and is not part of the pre-registered plan: the plan applies rule 3 (do not send, or test a paid channel first) at the base case only; here it, and the holdout that follows from it, are applied at your inputs as an illustration.</p>
   </footer>
 </main>
-<div class="tip" id="tip" role="status"></div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
 
-<script id="data" type="application/json">{"verdict":"send Mens e-mail to everyone","lead":"Mens","comparatorSends":true,"planCommit":"6b9a211","customers":64000,"spend":{"Mens":{"point":0.7698271558945364,"lo125":0.45111185631221606,"lo250":0.48964501047303155,"hi250":1.061995174749971,"downgraded":false,"holmP":0.0004,"pAtFloor":true},"Womens":{"point":0.4244122159365966,"lo125":0.13731909402033993,"lo250":0.17562046228126205,"hi250":0.6841427163496769,"downgraded":false,"holmP":0.0008,"pAtFloor":false}},"noEmailMean":0.6527893551112363,"rule4":{"tested":true,"p":0.0308,"significant":true},"levels":[{"group":"Customer type","level":"New customers","share":0.50225,"Mens":{"point":0.9600198419292101,"lo250":0.5960045380580796,"hi250":1.33680635343881},"Womens":{"point":0.7322877956561398,"lo250":0.39846406713353194,"hi250":1.0673993161427755}},{"group":"Customer type","level":"Existing customers","share":0.49775,"Mens":{"point":0.5779669050857943,"lo250":0.14249263033102633,"hi250":1.0137450097685052},"Womens":{"point":0.11395712053756446,"lo250":-0.2753131833951582,"hi250":0.5063426879521196}},{"group":"Category bought before","level":"Bought men's only","share":0.45028125,"Mens":{"point":0.682735312299813,"lo250":0.23954661226458485,"hi250":1.1322776985550285},"Womens":{"point":0.27835448170778665,"lo250":-0.12534089345036525,"hi250":0.6825607867406647}},{"group":"Category bought before","level":"Bought women's only","share":0.44896875,"Mens":{"point":0.6157308065834535,"lo250":0.2751047701068555,"hi250":0.9705915429965628},"Womens":{"point":0.6316479517709466,"lo250":0.3000464581249791,"hi250":0.9749279956451606}},{"group":"Category bought before","level":"Bought both","share":0.10075,"Mens":{"point":1.824986420861755,"lo250":0.5303474590934993,"hi250":3.205413385494975},"Womens":{"point":0.16188124260971226,"lo250":-0.8432638629821454,"hi250":1.1397000471484422}},{"group":"Purchase channel","level":"Web buyers","share":0.440890625,"Mens":{"point":0.8504486670398359,"lo250":0.3946887167892621,"hi250":1.3121211465751963},"Womens":{"point":0.4163166914707608,"lo250":0.026351842066981712,"hi250":0.80479720705466}},{"group":"Purchase channel","level":"Phone buyers","share":0.437828125,"Mens":{"point":0.5640743919691333,"lo250":0.16451432929673515,"hi250":0.9798578641257958},"Womens":{"point":0.23247350450950877,"lo250":-0.1227524737671617,"hi250":0.5868120791143696}},{"group":"Purchase channel","level":"Multichannel buyers","share":0.12128125,"Mens":{"point":1.2091294052619086,"lo250":0.42276318552065295,"hi250":2.0672294883214786},"Womens":{"point":1.1575358651270653,"lo250":0.31027936693947844,"hi250":2.0820199203258385}},{"group":"Months since last purchase","level":"1–3 months ago","share":0.349890625,"Mens":{"point":1.047598062490867,"lo250":0.47512044603758086,"hi250":1.6382990610540415},"Womens":{"point":0.3585999956035171,"lo250":-0.10685751773840901,"hi250":0.8350425093947889}},{"group":"Months since last purchase","level":"4–6 months ago","share":0.22175,"Mens":{"point":0.48838743501902304,"lo250":0.023511429710359244,"hi250":0.9785337007562751},"Womens":{"point":0.6654827359516472,"lo250":0.1169585033160142,"hi250":1.2311025763793064}},{"group":"Months since last purchase","level":"7–12 months ago","share":0.428359375,"Mens":{"point":0.6857704463075507,"lo250":0.30262594217705807,"hi250":1.0795868183859882},"Womens":{"point":0.35214293081461184,"lo250":0.006061123618953168,"hi250":0.7045225038832599}},{"group":"Past-year spend","level":"Under $100","share":0.35890625,"Mens":{"point":0.5382830109889453,"lo250":0.12397883782400343,"hi250":0.9692641351263902},"Womens":{"point":0.6258197999215559,"lo250":0.20613212718883112,"hi250":1.0776030603884963}},{"group":"Past-year spend","level":"$100–350","share":0.414734375,"Mens":{"point":0.6314428176468235,"lo250":0.21000078986571136,"hi250":1.0634173037916634},"Womens":{"point":0.09911277971847088,"lo250":-0.25146573112743453,"hi250":0.4395323122886453}},{"group":"Past-year spend","level":"$350 and over","share":0.226359375,"Mens":{"point":1.399060788962915,"lo250":0.6929524621630618,"hi250":2.132913073541059},"Womens":{"point":0.7000739959249423,"lo250":0.08167937652250656,"hi250":1.3475281370279681}}],"policies":[{"name":"T1","definition":"Each customer gets the e-mail for the category they bought before; \"both\" buyers get the Men's e-mail","G":{"G_point":0.007146300778397285,"G_lo250":-0.1763092215635074,"G_hi250":0.1929707025885538},"sharePolicy":1.0,"shareC":1.0,"holmP":1.0,"wins":false},{"name":"T2","definition":"Past-year spend: under $100 get the Women's e-mail; $100–350 get the Men's e-mail; $350 and over get the Men's e-mail (chosen on half the data, tested on the other half)","G":{"G_point":0.018298336075032173,"G_lo250":-0.2734166961648723,"G_hi250":0.3124747095667695},"sharePolicy":0.9999999999999999,"shareC":0.9999999999999999,"holmP":1.0,"wins":false}],"heterogeneity":{"tests":15,"minAdjusted":0.26613564614255614,"anySignificant":false},"holdout":{"n":28361.32819316017,"sd_pooled":15.036448116095249,"d":0.25,"weeks":8},"attribution":{"attributed":1422.6165110057727,"incremental":{"point":769.8271558945364,"lo250":489.64501047303156,"hi250":1061.995174749971}}}</script>
+<script id="data" type="application/json">{"verdict":"send Mens e-mail to everyone","lead":"Mens","comparatorSends":true,"planCommit":"6b9a211","customers":64000,"spend":{"Mens":{"point":0.7698271558945364,"lo125":0.45111185631221606,"lo250":0.48964501047303155,"hi250":1.061995174749971,"downgraded":false,"holmP":0.0004,"pAtFloor":true,"passes":true,"cappedHolmP":0.0004,"cappedAtFloor":true,"welchHolmP":2.327629936450954e-07,"welchDisagrees":false},"Womens":{"point":0.4244122159365966,"lo125":0.13731909402033993,"lo250":0.17562046228126205,"hi250":0.6841427163496769,"downgraded":false,"holmP":0.0008,"pAtFloor":false,"passes":true,"cappedHolmP":0.0006,"cappedAtFloor":false,"welchHolmP":0.00112939710236325,"welchDisagrees":false}},"noEmailMean":0.6527893551112363,"rule4":{"tested":true,"p":0.0308,"significant":true,"cappedP":0.0276,"welchDisagrees":false},"mensMinusWomens":{"point":0.3454149399579398,"lo250":0.03302598999318396,"hi250":0.6671919814297532},"dataSha256":"0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece","armSizes":{"No":21306,"Mens":21307,"Womens":21387},"armTotals":{"Mens":{"customers":21307,"visitors":3894,"converters":267,"spend":30311.69},"No":{"customers":21306,"visitors":2262,"converters":122,"spend":13908.33},"Womens":{"customers":21387,"visitors":3238,"converters":189,"spend":23038.11}},"secondary":{"visit":{"Mens":{"diff":0.07658956365153125,"lo":0.06995330803137888,"hi":0.08322674132647848},"Womens":{"diff":0.045233106587052985,"lo":0.038894095309982224,"hi":0.05157434301225447}},"conversion":{"Mens":{"diff":0.006805006519615695,"lo":0.0050143446574004566,"hi":0.008640723411704118},"Womens":{"diff":0.003111057511085258,"lo":0.0015016571191291577,"hi":0.004745471326811513}}},"relativeLift":{"Mens":{"point":1.1792887703620056,"lo250":0.6426823956785062,"hi250":1.948328652936667},"Womens":{"point":0.6501518638646859,"lo250":0.2304320429194497,"hi250":1.2574147751453215}},"grid":{"Mens":[{"m":0.1,"cstar":0.04511118563122161,"be":0.07698271558945365,"cells":[{"c":0.0,"profit":76.98271558945365,"passes":true},{"c":0.01,"profit":66.98271558945365,"passes":true},{"c":0.02,"profit":56.98271558945364,"passes":true},{"c":0.05,"profit":26.982715589453644,"passes":false},{"c":0.1,"profit":-23.01728441054636,"passes":false},{"c":0.2,"profit":-123.01728441054637,"passes":false},{"c":0.5,"profit":-423.0172844105464,"passes":false}]},{"m":0.2,"cstar":0.09022237126244322,"be":0.1539654311789073,"cells":[{"c":0.0,"profit":153.9654311789073,"passes":true},{"c":0.01,"profit":143.9654311789073,"passes":true},{"c":0.02,"profit":133.9654311789073,"passes":true},{"c":0.05,"profit":103.9654311789073,"passes":true},{"c":0.1,"profit":53.96543117890729,"passes":false},{"c":0.2,"profit":-46.03456882109272,"passes":false},{"c":0.5,"profit":-346.03456882109276,"passes":false}]},{"m":0.3,"cstar":0.1353335568936648,"be":0.23094814676836092,"cells":[{"c":0.0,"profit":230.9481467683609,"passes":true},{"c":0.01,"profit":220.9481467683609,"passes":true},{"c":0.02,"profit":210.94814676836094,"passes":true},{"c":0.05,"profit":180.9481467683609,"passes":true},{"c":0.1,"profit":130.9481467683609,"passes":true},{"c":0.2,"profit":30.948146768360914,"passes":false},{"c":0.5,"profit":-269.05185323163903,"passes":false}]},{"m":0.4,"cstar":0.18044474252488643,"be":0.3079308623578146,"cells":[{"c":0.0,"profit":307.9308623578146,"passes":true},{"c":0.01,"profit":297.9308623578146,"passes":true},{"c":0.02,"profit":287.9308623578146,"passes":true},{"c":0.05,"profit":257.9308623578146,"passes":true},{"c":0.1,"profit":207.9308623578146,"passes":true},{"c":0.2,"profit":107.93086235781458,"passes":false},{"c":0.5,"profit":-192.0691376421854,"passes":false}]},{"m":0.5,"cstar":0.22555592815610803,"be":0.3849135779472682,"cells":[{"c":0.0,"profit":384.9135779472682,"passes":true},{"c":0.01,"profit":374.9135779472682,"passes":true},{"c":0.02,"profit":364.9135779472682,"passes":true},{"c":0.05,"profit":334.9135779472682,"passes":true},{"c":0.1,"profit":284.9135779472682,"passes":true},{"c":0.2,"profit":184.9135779472682,"passes":true},{"c":0.5,"profit":-115.08642205273179,"passes":false}]}],"Womens":[{"m":0.1,"cstar":0.017562046228126207,"be":0.042441221593659664,"cells":[{"c":0.0,"profit":42.44122159365966,"passes":true},{"c":0.01,"profit":32.44122159365966,"passes":true},{"c":0.02,"profit":22.441221593659662,"passes":false},{"c":0.05,"profit":-7.5587784063403385,"passes":false},{"c":0.1,"profit":-57.558778406340345,"passes":false},{"c":0.2,"profit":-157.55877840634037,"passes":false},{"c":0.5,"profit":-457.55877840634037,"passes":false}]},{"m":0.2,"cstar":0.03512409245625241,"be":0.08488244318731933,"cells":[{"c":0.0,"profit":84.88244318731932,"passes":true},{"c":0.01,"profit":74.88244318731934,"passes":true},{"c":0.02,"profit":64.88244318731932,"passes":true},{"c":0.05,"profit":34.882443187319325,"passes":false},{"c":0.1,"profit":-15.117556812680677,"passes":false},{"c":0.2,"profit":-115.11755681268069,"passes":false},{"c":0.5,"profit":-415.1175568126807,"passes":false}]},{"m":0.3,"cstar":0.05268613868437861,"be":0.12732366478097898,"cells":[{"c":0.0,"profit":127.32366478097897,"passes":true},{"c":0.01,"profit":117.32366478097899,"passes":true},{"c":0.02,"profit":107.32366478097897,"passes":true},{"c":0.05,"profit":77.32366478097897,"passes":true},{"c":0.1,"profit":27.323664780978973,"passes":false},{"c":0.2,"profit":-72.67633521902103,"passes":false},{"c":0.5,"profit":-372.676335219021,"passes":false}]},{"m":0.4,"cstar":0.07024818491250483,"be":0.16976488637463866,"cells":[{"c":0.0,"profit":169.76488637463865,"passes":true},{"c":0.01,"profit":159.76488637463865,"passes":true},{"c":0.02,"profit":149.76488637463868,"passes":true},{"c":0.05,"profit":119.76488637463865,"passes":true},{"c":0.1,"profit":69.76488637463865,"passes":false},{"c":0.2,"profit":-30.235113625361354,"passes":false},{"c":0.5,"profit":-330.23511362536135,"passes":false}]},{"m":0.5,"cstar":0.08781023114063102,"be":0.2122061079682983,"cells":[{"c":0.0,"profit":212.2061079682983,"passes":true},{"c":0.01,"profit":202.2061079682983,"passes":true},{"c":0.02,"profit":192.2061079682983,"passes":true},{"c":0.05,"profit":162.2061079682983,"passes":true},{"c":0.1,"profit":112.2061079682983,"passes":false},{"c":0.2,"profit":12.206107968298296,"passes":false},{"c":0.5,"profit":-287.7938920317017,"passes":false}]}]},"optout":{"Mens":{"V=10":{"point":0.023094814676836092,"lo250":0.014689350314190946,"hi250":0.03185985524249913},"V=25":{"point":0.009237925870734437,"lo250":0.005875740125676379,"hi250":0.012743942096999653},"V=50":{"point":0.0046189629353672185,"lo250":0.0029378700628381895,"hi250":0.006371971048499826}},"Womens":{"V=10":{"point":0.012732366478097898,"lo250":0.005268613868437861,"hi250":0.020524281490490306},"V=25":{"point":0.005092946591239159,"lo250":0.0021074455473751442,"hi250":0.008209712596196123},"V=50":{"point":0.0025464732956195796,"lo250":0.0010537227736875721,"hi250":0.0041048562980980615}}},"levels":[{"group":"Customer type","level":"New customers","share":0.50225,"Mens":{"point":0.9600198419292101,"lo250":0.5960045380580796,"hi250":1.33680635343881},"Womens":{"point":0.7322877956561398,"lo250":0.39846406713353194,"hi250":1.0673993161427755},"counts":{"Mens":{"customers":10686,"converters":119},"No":{"customers":10695,"converters":40},"Womens":{"customers":10763,"converters":97}}},{"group":"Customer type","level":"Existing customers","share":0.49775,"Mens":{"point":0.5779669050857943,"lo250":0.14249263033102633,"hi250":1.0137450097685052},"Womens":{"point":0.11395712053756446,"lo250":-0.2753131833951582,"hi250":0.5063426879521196},"counts":{"Mens":{"customers":10621,"converters":148},"No":{"customers":10611,"converters":82},"Womens":{"customers":10624,"converters":92}}},{"group":"Category bought before","level":"Bought men's only","share":0.45028125,"Mens":{"point":0.682735312299813,"lo250":0.23954661226458485,"hi250":1.1322776985550285},"Womens":{"point":0.27835448170778665,"lo250":-0.12534089345036525,"hi250":0.6825607867406647},"counts":{"Mens":{"customers":9558,"converters":110},"No":{"customers":9638,"converters":53},"Womens":{"customers":9622,"converters":59}}},{"group":"Category bought before","level":"Bought women's only","share":0.44896875,"Mens":{"point":0.6157308065834535,"lo250":0.2751047701068555,"hi250":0.9705915429965628},"Womens":{"point":0.6316479517709466,"lo250":0.3000464581249791,"hi250":0.9749279956451606},"counts":{"Mens":{"customers":9568,"converters":104},"No":{"customers":9519,"converters":49},"Womens":{"customers":9647,"converters":99}}},{"group":"Category bought before","level":"Bought both","share":0.10075,"Mens":{"point":1.824986420861755,"lo250":0.5303474590934993,"hi250":3.205413385494975},"Womens":{"point":0.16188124260971226,"lo250":-0.8432638629821454,"hi250":1.1397000471484422},"counts":{"Mens":{"customers":2181,"converters":53},"No":{"customers":2149,"converters":20},"Womens":{"customers":2118,"converters":31}}},{"group":"Purchase channel","level":"Web buyers","share":0.440890625,"Mens":{"point":0.8504486670398359,"lo250":0.3946887167892621,"hi250":1.3121211465751963},"Womens":{"point":0.4163166914707608,"lo250":0.026351842066981712,"hi250":0.80479720705466},"counts":{"Mens":{"customers":9490,"converters":123},"No":{"customers":9373,"converters":54},"Womens":{"customers":9354,"converters":86}}},{"group":"Purchase channel","level":"Phone buyers","share":0.437828125,"Mens":{"point":0.5640743919691333,"lo250":0.16451432929673515,"hi250":0.9798578641257958},"Womens":{"point":0.23247350450950877,"lo250":-0.1227524737671617,"hi250":0.5868120791143696},"counts":{"Mens":{"customers":9240,"converters":100},"No":{"customers":9327,"converters":50},"Womens":{"customers":9454,"converters":67}}},{"group":"Purchase channel","level":"Multichannel buyers","share":0.12128125,"Mens":{"point":1.2091294052619086,"lo250":0.42276318552065295,"hi250":2.0672294883214786},"Womens":{"point":1.1575358651270653,"lo250":0.31027936693947844,"hi250":2.0820199203258385},"counts":{"Mens":{"customers":2577,"converters":44},"No":{"customers":2606,"converters":18},"Womens":{"customers":2579,"converters":36}}},{"group":"Months since last purchase","level":"1–3 months ago","share":0.349890625,"Mens":{"point":1.047598062490867,"lo250":0.47512044603758086,"hi250":1.6382990610540415},"Womens":{"point":0.3585999956035171,"lo250":-0.10685751773840901,"hi250":0.8350425093947889},"counts":{"Mens":{"customers":7469,"converters":122},"No":{"customers":7438,"converters":67},"Womens":{"customers":7486,"converters":88}}},{"group":"Months since last purchase","level":"4–6 months ago","share":0.22175,"Mens":{"point":0.48838743501902304,"lo250":0.023511429710359244,"hi250":0.9785337007562751},"Womens":{"point":0.6654827359516472,"lo250":0.1169585033160142,"hi250":1.2311025763793064},"counts":{"Mens":{"customers":4673,"converters":49},"No":{"customers":4766,"converters":26},"Womens":{"customers":4753,"converters":38}}},{"group":"Months since last purchase","level":"7–12 months ago","share":0.428359375,"Mens":{"point":0.6857704463075507,"lo250":0.30262594217705807,"hi250":1.0795868183859882},"Womens":{"point":0.35214293081461184,"lo250":0.006061123618953168,"hi250":0.7045225038832599},"counts":{"Mens":{"customers":9165,"converters":96},"No":{"customers":9102,"converters":29},"Womens":{"customers":9148,"converters":63}}},{"group":"Past-year spend","level":"Under $100","share":0.35890625,"Mens":{"point":0.5382830109889453,"lo250":0.12397883782400343,"hi250":0.9692641351263902},"Womens":{"point":0.6258197999215559,"lo250":0.20613212718883112,"hi250":1.0776030603884963},"counts":{"Mens":{"customers":7724,"converters":71},"No":{"customers":7612,"converters":32},"Womens":{"customers":7634,"converters":61}}},{"group":"Past-year spend","level":"$100–350","share":0.414734375,"Mens":{"point":0.6314428176468235,"lo250":0.21000078986571136,"hi250":1.0634173037916634},"Womens":{"point":0.09911277971847088,"lo250":-0.25146573112743453,"hi250":0.4395323122886453},"counts":{"Mens":{"customers":8781,"converters":105},"No":{"customers":8880,"converters":48},"Womens":{"customers":8882,"converters":63}}},{"group":"Past-year spend","level":"$350 and over","share":0.226359375,"Mens":{"point":1.399060788962915,"lo250":0.6929524621630618,"hi250":2.132913073541059},"Womens":{"point":0.7000739959249423,"lo250":0.08167937652250656,"hi250":1.3475281370279681},"counts":{"Mens":{"customers":4802,"converters":91},"No":{"customers":4814,"converters":42},"Womens":{"customers":4871,"converters":65}}}],"policies":[{"name":"T1","definition":"Each customer gets the e-mail for the category they bought before; \"both\" buyers get the Men's e-mail","G":{"G_point":0.007146300778397285,"G_lo250":-0.1763092215635074,"G_hi250":0.1929707025885538},"sharePolicy":1.0,"shareC":1.0,"holmP":1.0,"wins":false},{"name":"T2","definition":"Past-year spend: under $100 get the Women's e-mail; $100–350 get the Men's e-mail; $350 and over get the Men's e-mail (chosen on half the data, tested on the other half)","G":{"G_point":0.018298336075032173,"G_lo250":-0.2734166961648723,"G_hi250":0.3124747095667695},"sharePolicy":0.9999999999999999,"shareC":0.9999999999999999,"holmP":1.0,"wins":false}],"heterogeneity":{"tests":15,"minAdjusted":0.26613564614255614,"anySignificant":false,"rows":[{"comparison":"Mens vs No","group":"Customer type","adj":0.3538156625016251,"sig":false},{"comparison":"Mens vs No","group":"Category bought before","adj":0.3801355301429204,"sig":false},{"comparison":"Mens vs No","group":"Purchase channel","adj":0.4337690016096216,"sig":false},{"comparison":"Mens vs No","group":"Months since last purchase","adj":0.4337690016096216,"sig":false},{"comparison":"Mens vs No","group":"Past-year spend","adj":0.3538156625016251,"sig":false},{"comparison":"Womens vs No","group":"Customer type","adj":0.26613564614255614,"sig":false},{"comparison":"Womens vs No","group":"Category bought before","adj":0.4337690016096216,"sig":false},{"comparison":"Womens vs No","group":"Purchase channel","adj":0.3538156625016251,"sig":false},{"comparison":"Womens vs No","group":"Months since last purchase","adj":0.6636642668260259,"sig":false},{"comparison":"Womens vs No","group":"Past-year spend","adj":0.3538156625016251,"sig":false},{"comparison":"Mens vs Womens","group":"Customer type","adj":0.5298755441849476,"sig":false},{"comparison":"Mens vs Womens","group":"Category bought before","adj":0.3124757681857848,"sig":false},{"comparison":"Mens vs Womens","group":"Purchase channel","adj":0.8155252784791823,"sig":false},{"comparison":"Mens vs Womens","group":"Months since last purchase","adj":0.3538156625016251,"sig":false},{"comparison":"Mens vs Womens","group":"Past-year spend","adj":0.3538156625016251,"sig":false}]},"holdout":{"n":28361.32819316017,"sd_pooled":15.036448116095249,"d":0.25,"weeks":8,"followup_n_per_arm":56721.197813104176,"N_needed":113445.31277264068},"attribution":{"attributed":1422.6165110057727,"incremental":{"point":769.8271558945364,"lo250":489.64501047303156,"hi250":1061.995174749971}}}</script>
 <script>
 (function () {
   "use strict";
@@ -213,10 +345,11 @@ footer p + p { margin-top: 6px; }
   const SHORT = { Mens: "Men's", Womens: "Women's" };
   const NS = "http://www.w3.org/2000/svg";
   const MINUS = "\u2212";
+  const PUBLISHED = "https://paarth01.github.io/campaign-incrementality/dashboard.html";
   const $ = (id) => document.getElementById(id);
   const other = (e) => E[1 - E.indexOf(e)];
   const L = D.lead;
-  const S = { m: 0.30, c: 0, V: 25, N: 200000 };
+  const S = { m: 0.30, c: 0, V: 25, N: 200000, o: null, oc: 0, k: 0, delta: D.holdout.d, G: 50, gridE: L, focus: "All" };
 
   // ---------- formatting (sign taken from the rounded value, so no "-$0") ----------
   function usd(x, d = 0) {
@@ -224,28 +357,55 @@ footer p + p { margin-top: 6px; }
     return (r < 0 ? MINUS : "") + "$" + Math.abs(r).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   const signed = (x, d = 0) => (+x.toFixed(d) > 0 ? "+" : "") + usd(x, d);
-  function cents(x) { const r = +(x * 100).toFixed(1); return (r < 0 ? MINUS : "") + Math.abs(r).toFixed(1) + "¢"; }
+  function cents(x, d = 1) {
+    const r = +(x * 100).toFixed(d), tiny = (1 / Math.pow(10, d)).toFixed(d);
+    if (x !== 0 && r === 0) return (x < 0 ? "> " + MINUS : "< ") + tiny + "¢";  // nonzero but below display precision
+    return (r < 0 ? MINUS : "") + Math.abs(r).toFixed(d) + "¢";
+  }
   function centsTick(x) { const r = +(x * 100).toFixed(1); return (r < 0 ? MINUS : "") + Math.abs(r) + "¢"; }
   const pct = (x, d = 2) => (100 * x).toFixed(d) + "%";
   const count = (x) => Math.round(x).toLocaleString("en-US");
-  const p4 = (x) => (x >= 0.9995 ? "1.00" : x.toFixed(x < 0.01 ? 4 : 2));
+  const p4 = (x) => (x >= 0.9995 ? "1.00" : x < 0.0001 ? "< 0.0001" : x.toFixed(x < 0.01 ? 4 : 2));
   const holmText = (e) => (D.spend[e].pAtFloor ? "≤ " : "") + p4(D.spend[e].holmP);
+  function num(x, d) { const r = +x.toFixed(d); return (r < 0 ? MINUS : "") + Math.abs(r).toFixed(d); }
+  const sgn = (x, d) => (+x.toFixed(d) > 0 ? "+" : "") + num(x, d);
+  const round100 = (x) => Math.round(x / 100) * 100;
+  const usd2 = (x) => (x > 0 && x < 0.0005 ? "< $0.001" : x > 0 && x < 0.01 ? usd(x, 3) : usd(x, 2));  // small $ amounts keep 3 decimals
+  const bPair = (b) => { if (b > 0 && b < 0.0005) return ["< $0.001", "< $0.002"]; const d = b < 0.01 ? 3 : 2; return [usd(b, d), usd(2 * b, d)]; };  // b and 2b at one precision
+  const eqUsd2 = (x) => { const t = usd2(x); return t.charAt(0) === "<" ? t : "= " + t; };
+  const money = (x) => (x !== 0 && Math.abs(x) < 0.005 ? (x < 0 ? "just under $0" : "just over $0") : x !== 0 && Math.abs(x) < 0.5 ? usd(x, 2) : usd(x));  // profit per 1,000: keep the sign visible near $0
+  const perK = (rate, near) => (near != null && Math.abs(near - rate * 1000) < 0.05 ? num(rate * 1000, 2) : rate * 1000 < 0.05 ? "< 0.1" : num(rate * 1000, 1));  // a rate per contact, per 1,000; 2 decimals near your rate
+  // "3.5¢ below the proven limit (13.5¢)", or "just above … (4.96¢)" when 0.1¢ rounding would hide the comparison
+  function gap(k, lim, what) {
+    const d = k - lim, near = Math.abs(d) < 0.0005, limit = cents(lim, near ? 2 : 1);
+    if (d === 0) return "exactly at " + what + " (" + limit + ")";
+    return (near ? (d < 0 ? "just below " : "just above ") : cents(Math.abs(d)) + (d < 0 ? " below " : " above ")) + what + " (" + limit + ")";
+  }
 
   // ---------- the decision logic (same formulas as the workbook and ANALYSIS_PLAN.md section 6) ----------
   const profit = (delta, m, c) => 1000 * (m * delta - c);
-  function rule1(e, m, c) {
+  // Section 6: a company that knows its opt-out rate r and the profit V lost per opt-out treats r × V as a cost per contact.
+  const costPerContact = (c, oPer1000, V) => c + (oPer1000 != null && V != null ? (oPer1000 / 1000) * V : 0);
+  function floorOf(e) {  // rule 1's Holm floor: lo(125) for the e-mail tested first, else min(lo(250), the other's lo(125))
     const s = D.spend[e], o = D.spend[other(e)];
-    const cstar = m * Math.max(s.lo125, Math.min(s.lo250, o.lo125));
+    return Math.max(s.lo125, Math.min(s.lo250, o.lo125));
+  }
+  function rule1(e, m, c) {
+    const s = D.spend[e], cstar = m * floorOf(e);
     return { cstar, be: m * s.point, pass: !s.downgraded && m * s.point > c && c < cstar };
+  }
+  function stateOf(e, m, c) {
+    const r = rule1(e, m, c);
+    return r.pass ? "proven" : m * D.spend[e].point - c > 0 ? "unproven" : "loss";
   }
   function rStar(e, m, c, V) {
     const s = D.spend[e];
     if (m * s.point - c <= 0) return null;
     return ["point", "lo250", "hi250"].map((k) => { const x = m * s[k] - c; return x <= 0 ? "none" : x / V; });
   }
-  // Holdout: free channel (c = 0) uses d = $0.25; a paid channel uses d = cost ÷ margin (the break-even lift).
-  function holdoutSize(m, c) {
-    const d = c > 0 ? c / m : D.holdout.d;
+  // Holdout: free channel (cost 0) uses d = delta ($0.25 pre-registered); a paid channel uses d = b = cost per contact ÷ margin.
+  function holdoutSize(m, c, delta) {
+    const d = c > 0 ? c / m : delta || D.holdout.d;
     return { d, n: Math.pow((2.8 * D.holdout.sd_pooled) / d, 2) };
   }
   function holdout(N, n) {
@@ -255,6 +415,9 @@ footer p + p { margin-top: 6px; }
   }
   const testPerArm = (delta) => (2 * Math.pow(1.959964 + 0.84, 2) * Math.pow(D.holdout.sd_pooled, 2)) / (delta * delta);
   const policyGain = (p, k, m, c) => 1000 * (m * p.G[k] - c * (p.sharePolicy - p.shareC));
+  // Incremental share of attributed revenue = lift ÷ (1 + lift), monotone in the relative lift, so its
+  // percentile interval is the relative lift's interval mapped through the same function (same resamples).
+  const shareOfAttributed = (rl) => ({ point: rl.point / (1 + rl.point), lo: rl.lo250 / (1 + rl.lo250), hi: rl.hi250 / (1 + rl.hi250) });
 
   // ---------- small DOM / SVG helpers ----------
   function el(tag, attrs, parent) {
@@ -276,15 +439,48 @@ footer p + p { margin-top: 6px; }
     for (let v = start; v <= end + step / 1e6; v += step) t.push(+v.toFixed(10));
     return t;
   }
-  function domain(lo, hi, n) {  // the data's extent plus a small pad, with clean ticks inside it
+  function domain(lo, hi, n) {
     const pad = (hi - lo) * 0.04, d0 = lo - pad, d1 = hi + pad;
     return { d0, d1, ticks: niceTicks(d0, d1, n).filter((v) => v >= d0 - 1e-12 && v <= d1 + 1e-12) };
   }
+  const chartWidth = (box) => Math.max(240, box.clientWidth);
   function html(tag, cls, s) { const n = document.createElement(tag); if (cls) n.className = cls; if (s != null) n.textContent = s; return n; }
+  function icon(kind) {
+    const map = { proven: ["✓", "good"], unproven: ["~", "warn"], loss: ["✕", "bad"], info: ["•", "neutral"], holds: ["✓", "neutral"], no: ["✕", "neutral"] };
+    const n = html("span", "ico " + map[kind][1], map[kind][0]);
+    n.setAttribute("aria-hidden", "true");
+    return n;
+  }
+  const STATE_TEXT = { proven: "Profit proven at your inputs", unproven: "Profitable on the best estimate, not proven", loss: "Loses money on the best estimate" };
+  const STATE_WORD = { proven: "proven", unproven: "not proven", loss: "loss" };
+  const GRID_WORD = { proven: "proven", unproven: "unproven", loss: "loss" };
+  // index of the focused element among a container's matches, before a re-render; restored after it
+  const focusIndex = (box, sel) => [...box.querySelectorAll(sel)].indexOf(document.activeElement);
+  function restoreFocus(nodes, i) {
+    if (i < 0 || !nodes[i]) return;
+    nodes.forEach((n) => { if (n.hasAttribute("tabindex")) n.setAttribute("tabindex", "-1"); });
+    if (nodes[i].hasAttribute("tabindex")) nodes[i].setAttribute("tabindex", "0");
+    nodes[i].focus();
+  }
 
-  // ---------- tooltip ----------
+  // ---------- tooltip: anchored to its mark, hoverable, kept on focus, click or tap to pin ----------
   const tip = $("tip");
-  function showTip(x, y, rows, head) {
+  let pinned = null, anchor = null, align = "middle", hideT = 0;
+  function positionTip() {
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = r.right + 10, top = align === "top" ? r.top : r.top + r.height / 2 - h / 2;
+    if (left + w > innerWidth - 8) left = r.left - w - 10;
+    if (left < 8) { left = Math.min(Math.max(8, r.left), innerWidth - w - 8); top = r.bottom + 8; }
+    if (top + h > innerHeight - 8) top = r.top - h - 8;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(barBottom() + 8, top) + "px";
+  }
+  function showTip(anchorNode, rows, head, how) {
+    clearTimeout(hideT);
+    if (pinned && pinned !== anchorNode) pinned = null;
+    anchor = anchorNode; align = how || "middle";
+    tip.style.pointerEvents = how === "top" || pinned === anchorNode ? "none" : "";
     tip.textContent = "";
     if (head) tip.appendChild(html("div", "head", head));
     for (const r of rows) {
@@ -295,21 +491,40 @@ footer p + p { margin-top: 6px; }
       tip.appendChild(row);
     }
     tip.style.display = "block";
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    let left = x + 14, top = y + 14;
-    if (left + w > innerWidth - 8) left = x - w - 14;
-    if (top + h > innerHeight - 8) top = y - h - 14;
-    tip.style.left = Math.max(8, left) + "px";
-    tip.style.top = Math.max(8, top) + "px";
+    positionTip();
   }
-  const hideTip = () => { tip.style.display = "none"; };
+  const barBottom = () => { const bar = $("controls"), r = bar.getBoundingClientRect(); return getComputedStyle(bar).position === "sticky" && r.top <= 0.5 ? Math.max(0, r.bottom) : 0; };
+  function hideTip() { clearTimeout(hideT); if (!pinned) { tip.style.display = "none"; anchor = null; } }
+  function hideSoon() { clearTimeout(hideT); hideT = setTimeout(hideTip, 300); }
+  tip.addEventListener("pointerenter", () => clearTimeout(hideT));
+  tip.addEventListener("pointerleave", hideSoon);
+  tip.addEventListener("click", (ev) => ev.stopPropagation());
   function hoverable(node, build) {
-    node.addEventListener("pointermove", (ev) => { const b = build(); showTip(ev.clientX, ev.clientY, b.rows, b.head); });
-    node.addEventListener("pointerleave", hideTip);
-    node.addEventListener("focus", () => { const r = node.getBoundingClientRect(), b = build(); showTip(r.right, r.top, b.rows, b.head); });
-    node.addEventListener("blur", hideTip);
+    const show = () => { const b = build(); showTip(node, b.rows, b.head); };
+    node.addEventListener("pointerenter", (ev) => { if (ev.pointerType !== "touch" && !pinned) show(); });
+    node.addEventListener("pointerleave", (ev) => { if (ev.pointerType !== "touch") hideSoon(); });
+    node.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (pinned === node) { pinned = null; hideTip(); return; }
+      pinned = node; show();
+    });
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", () => { if (pinned !== node) hideSoon(); });
   }
-  function roving(nodes) {  // one tab stop per chart; arrow keys move between marks
+  // a pinned tip lets taps through to chart marks; a tap on it over anything else just dismisses it
+  document.addEventListener("click", (ev) => {
+    if (!pinned || tip.style.display !== "block" || (ev.target.closest && ev.target.closest(".hit"))) return;
+    const b = tip.getBoundingClientRect();
+    if (ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom) { ev.preventDefault(); ev.stopPropagation(); pinned = null; hideTip(); }
+  }, true);
+  document.addEventListener("click", () => { if (pinned) { pinned = null; hideTip(); } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { pinned = null; hideTip(); } });
+  addEventListener("scroll", () => {
+    if (tip.style.display !== "block") return;
+    const r = anchor && anchor.isConnected !== false ? (anchor.vis ? anchor.vis() : anchor.getBoundingClientRect()) : null;
+    if (r && r.bottom > barBottom() && r.top < innerHeight) positionTip(); else { pinned = null; hideTip(); }
+  }, { passive: true });
+  function roving(nodes) {
     nodes.forEach((n, i) => {
       n.setAttribute("tabindex", i ? "-1" : "0");
       n.addEventListener("keydown", (ev) => {
@@ -328,18 +543,38 @@ footer p + p { margin-top: 6px; }
     t.appendChild(tr);
     rows.forEach((r) => {
       const row = document.createElement("tr");
-      r.forEach((c, i) => { const td = html("td", (leftCols || []).includes(i) ? "left" : null, c); row.appendChild(td); });
+      r.forEach((c, i) => row.appendChild(html("td", (leftCols || []).includes(i) ? "left" : null, c)));
       t.appendChild(row);
     });
     container.appendChild(t);
   }
 
+  // ---------- self-check: the page's formulas must reproduce the script's grid and opt-out break-evens ----------
+  (function selfCheck() {
+    let bad = 0;
+    E.forEach((e) => D.grid[e].forEach((row) => {
+      if (Math.abs(rule1(e, row.m, 0).cstar - row.cstar) > 1e-9 || Math.abs(rule1(e, row.m, 0).be - row.be) > 1e-9) bad++;
+      row.cells.forEach((cell) => {
+        if (rule1(e, row.m, cell.c).pass !== cell.passes || Math.abs(profit(D.spend[e].point, row.m, cell.c) - cell.profit) > 1e-6) bad++;
+      });
+    }));
+    E.forEach((e) => Object.entries(D.optout[e]).forEach(([vk, vals]) => {
+      const got = rStar(e, 0.3, 0, +vk.slice(2)) || [];
+      ["point", "lo250", "hi250"].forEach((k, i) => {
+        const want = vals[k];
+        if (typeof want === "number" ? !(typeof got[i] === "number" && Math.abs(got[i] - want) <= 1e-12) : got[i] !== "none") bad++;
+      });
+    }));
+    if (bad) { const b = $("selfcheck"); b.hidden = false; b.textContent = "This page disagrees with outputs/results.json at " + bad + " points: trust the script's numbers."; }
+  })();
+
   // ---------- static parts ----------
   const anyWin = D.policies.some((p) => p.wins);
   const verdictText = D.verdict.replace(/\bMens\b/g, "Men's").replace(/\bWomens\b/g, "Women's");
-  $("verdict").textContent = verdictText.charAt(0).toUpperCase() + verdictText.slice(1)
+  const verdictLine = verdictText.charAt(0).toUpperCase() + verdictText.slice(1)
     + (/^send/.test(D.verdict) ? ", keeping a random un-mailed holdout." : ".")
     + (anyWin ? "" : " Targeting by customer group was not shown to beat it.");
+  $("verdict").textContent = verdictLine;
   $("verdictNote").textContent = D.rule4.tested
     ? (D.rule4.significant ? SHORT[L] + " beat " + SHORT[other(L)] + " (p = " + D.rule4.p.toFixed(3) + "), though the gap is uncertain."
                            : SHORT[L] + " and " + SHORT[other(L)] + " could not be told apart (p = " + D.rule4.p.toFixed(3) + ").")
@@ -349,105 +584,305 @@ footer p + p { margin-top: 6px; }
   const C_TEXT = D.comparatorSends ? "sending " + SHORT[L] + " to everyone" : "sending nothing";
   $("heroLabel").textContent = "Extra profit per 1,000 customers per send, " + NAME[L] + " to everyone";
   $("tSpendLabel").textContent = "Extra spend per customer, " + NAME[L];
-  $("tCstarLabel").textContent = "Most a message can cost with profit proven, " + NAME[L];
-  $("tOptLabel").textContent = "Opt-out rate that wipes out the profit, " + NAME[L];
-  $("attrTitle").textContent = "Attributed vs incremental revenue, per 1,000 customers sent the " + NAME[L];
+  $("tCstarLabel").textContent = "Most a contact can cost with profit proven (c*), " + NAME[L];
+  $("tOptLabel").textContent = "Opt-out guardrail, " + NAME[L] + " (this test did not measure opt-outs)";
+  $("bridgeTitle").textContent = "From attributed revenue to profit, per 1,000 customers sent the " + NAME[L];
   $("polTitle").textContent = "Targeting: extra profit per 1,000 customers over " + C_TEXT;
   const ls = D.spend[L], os = D.spend[other(L)];
   $("tSpend").textContent = signed(ls.point, 2);
-  $("tSpendSub").textContent = "95% interval " + usd(ls.lo250, 2) + " to " + usd(ls.hi250, 2) + " on top of " + usd(D.noEmailMean, 2)
-    + " without it; " + SHORT[other(L)] + " " + signed(os.point, 2) + ". Holm p " + holmText(L) + " (" + SHORT[L] + ") and "
-    + holmText(other(L)) + " (" + SHORT[other(L)] + ").";
+  $("tSpendSub").textContent = "95% range " + usd(ls.lo250, 2) + " to " + usd(ls.hi250, 2) + " on top of " + usd(D.noEmailMean, 2)
+    + " without it (" + sgn(100 * D.relativeLift[L].point, 0) + "%); " + SHORT[other(L)] + " " + signed(os.point, 2) + ". Holm p "
+    + holmText(L) + " (" + SHORT[L] + ") and " + holmText(other(L)) + " (" + SHORT[other(L)] + ").";
 
-  // attribution (does not depend on the inputs)
-  (function attribution() {
-    const a = D.attribution, base = a.attributed - a.incremental.point, inc = a.incremental.point;
-    $("attrHead").textContent = "A dashboard crediting every purchase by an e-mailed customer shows " + usd(a.attributed)
-      + "; the e-mail caused an estimated " + usd(inc) + ", so attribution shows about " + (a.attributed / inc).toFixed(1) + " times what it caused.";
-    const bar = $("segbar");
-    bar.setAttribute("aria-label", "Of " + usd(a.attributed) + " attributed, " + usd(base) + " would have been spent anyway and " + usd(inc) + " was caused by the e-mail.");
-    const s1 = html("div", "seg base", usd(base)); s1.style.flex = base + " 0 0";
-    const s2 = html("div", "seg inc bg-" + L, usd(inc)); s2.style.flex = inc + " 0 0";
-    bar.append(s1, s2);
-    const lg = $("attrLegend"), i1 = html("span"), i2 = html("span");
-    i1.append(html("i", "swatch bg-muted"), document.createTextNode("Would have been spent anyway (the no-e-mail group's spend)"));
-    i2.append(html("i", "swatch bg-" + L), document.createTextNode("Caused by the e-mail (95% interval " + usd(a.incremental.lo250) + " to " + usd(a.incremental.hi250) + ")"));
-    lg.append(i1, i2);
-    table($("tableAttr"), ["Per 1,000 customers sent the " + NAME[L], "Revenue"], [
-      ["Attributed (every purchase by an e-mailed customer)", usd(a.attributed)],
-      ["Would have been spent anyway", usd(base)],
-      ["Caused by the e-mail (incremental)", usd(inc)],
-      ["Incremental, 95% interval", usd(a.incremental.lo250) + " to " + usd(a.incremental.hi250)]]);
+  // "Why this verdict holds": the pre-registered rules and checks, read off results.json
+  let drawStrip = () => {};
+  (function why() {
+    const box = $("checklist");
+    const row = (k, kind, word, detail) => {
+      const v = html("div", "status");
+      v.append(icon(kind), html("strong", null, word), html("span", "hint", detail));
+      box.append(html("div", "k", k), v);
+    };
+    row("Rule 1, send to everyone", E.every((e) => D.spend[e].passes) ? "proven" : "info",
+      E.map((e) => SHORT[e] + " " + (D.spend[e].passes ? "proven" : "not proven")).join(" · "),
+      "Holm p " + holmText("Mens") + " and " + holmText("Womens") + " (profit above zero at 30% margin, $0 per message)");
+    const anyDown = E.some((e) => D.spend[e].downgraded);
+    row("Spend-cap check ($362.20)", anyDown ? "no" : "holds", anyDown ? "Downgraded" : "Holds",
+      "neither result rests on a few big orders (capped Holm p " + E.map((e) => (D.spend[e].cappedAtFloor ? "≤ " : "") + p4(D.spend[e].cappedHolmP)).join(" and ") + ")");
+    const welchOff = E.some((e) => D.spend[e].welchDisagrees);
+    row("Welch t cross-check", welchOff ? "no" : "holds", welchOff ? "Disagrees" : "Agrees", "Holm p " + E.map((e) => p4(D.spend[e].welchHolmP)).join(" and "));
+    if (D.rule4.tested) row("Rule 4, which e-mail", D.rule4.significant ? "proven" : "info", D.rule4.significant ? SHORT[L] + " ahead" : "Not told apart",
+      "p = " + D.rule4.p.toFixed(3) + (D.rule4.cappedP != null ? " (capped " + D.rule4.cappedP.toFixed(3) + ")" : "") + "; the gap is uncertain");
+    row("Rule 2, targeted policies", anyWin ? "proven" : "info", anyWin ? "A policy wins" : "Not shown", "Holm p " + D.policies.map((p) => p.name + " " + p4(p.holmP)).join(", "));
+    const h = D.heterogeneity;
+    row("Group-difference screen", "info", (h.anySignificant ? "Some" : "0") + " of " + h.tests + " survive",
+      "Benjamini–Hochberg at q = 0.10 (smallest adjusted p " + h.minAdjusted.toFixed(2) + "): no evidence of a difference");
+    row("Visits and buyers", "info", "Supporting", "both up for both e-mails (secondary results; no decision rests on them)");
+    const tot = D.armSizes.No + D.armSizes.Mens + D.armSizes.Womens;
+    row("Randomisation", "info", "Arm sizes", ["No", "Mens", "Womens"].map((a) => (a === "No" ? "No e-mail" : SHORT[a]) + " " + count(D.armSizes[a])
+      + " (" + pct(D.armSizes[a] / tot, 1) + ")").join(" · ") + "; formal checks in 01_checks.py");
+    const prov = html("div", "status"), a = html("a", null, D.planCommit);
+    a.href = "https://github.com/Paarth01/campaign-incrementality/commit/" + D.planCommit;
+    prov.append(icon("info"), html("strong", null, "Plan"), a, html("span", "hint", " (commit time self-attested) · data SHA-256 " + D.dataSha256.slice(0, 8) + "…" + D.dataSha256.slice(-4)));
+    box.append(html("div", "k", "Provenance"), prov);
+    const r30 = rule1(L, 0.30, 0), terms = [
+      ["Proven (rule 1)", "Profit above zero at the two-sided 5% level (one-sided 2.5%) after correcting for testing two e-mails (Holm). A statistical bar, not certainty."],
+      ["Cost per contact", "What one message costs, plus, if you enter them, your opt-outs per send × V (the plan treats r × V as a cost per contact)."],
+      ["c*", "The most a contact can cost with profit still proven: margin × the Holm floor of the extra spend (" + cents(r30.cstar) + " for " + SHORT[L] + " at 30%)."],
+      ["Best-estimate break-even", "Margin × extra spend: the cost at which profit is zero on the best estimate (" + cents(r30.be) + " at 30%). Between c* and this, it may pay but is unproven."],
+      ["Holm", "A correction for testing two e-mails at once: the e-mail with the smaller p is tested at half the level, so the chance of any false result stays within 5% (two-sided)."],
+      ["Unadjusted 95% range", "Spend and profit: the middle 95% of 10,000 bootstrap resamples. Visits and buyers: Newcombe intervals. No correction for multiple tests; they describe, they do not decide."],
+      ["Holdout", "A random group not mailed, kept to keep measuring the lift."],
+      ["Incremental vs attributed", "Incremental: what the e-mail caused (mailed minus not mailed). Attributed: every purchase by a mailed customer."],
+      ["r*", "The opt-out rate per send that wipes out the profit, given V."],
+      ["V", "The future profit lost when one customer opts out: your company's input."],
+    ];
+    const dl = $("terms");
+    terms.forEach(([t, d]) => dl.append(html("dt", null, t), html("dd", null, d)));
+    const box2 = $("chartStrip"), rows = [
+      { label: NAME.Mens, key: "Mens", v: D.spend.Mens, floor: floorOf("Mens") },
+      { label: NAME.Womens, key: "Womens", v: D.spend.Womens, floor: floorOf("Womens") },
+      { label: "Men's − Women's", key: "neutral", v: D.mensMinusWomens, floor: null },
+    ];
+    drawStrip = () => {
+      const fi = focusIndex(box2, ".hit");
+      box2.textContent = "";
+      const W = chartWidth(box2), RH = 28, M = { t: 8, r: 16, b: 30, l: W < 360 ? 104 : 130 }, H = M.t + M.b + RH * rows.length;
+      let lo = 0, hi = 0;
+      rows.forEach((r) => { lo = Math.min(lo, r.v.lo250); hi = Math.max(hi, r.v.hi250); });
+      const dx = domain(lo, hi, W < 360 ? 3 : 5), x = lin(dx.d0, dx.d1, M.l, W - M.r);
+      const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H }, box2);
+      dx.ticks.forEach((v) => {
+        el("line", { x1: x(v), x2: x(v), y1: M.t, y2: H - M.b, class: Math.abs(v) < 1e-12 ? "axis" : "grid" }, svg);
+        text(svg, x(v), H - M.b + 16, usd(v, 2), { class: "tick", "text-anchor": "middle" });
+      });
+      const hits = [];
+      rows.forEach((r, i) => {
+        const cy = M.t + RH * i + RH / 2;
+        text(svg, 0, cy + 4, r.label, { class: "row-label", "font-size": W < 360 ? 11 : 12.5 });
+        el("line", { x1: x(r.v.lo250), x2: x(r.v.hi250), y1: cy, y2: cy, class: "stroke-" + r.key, "stroke-width": 2, "stroke-linecap": "round" }, svg);
+        if (r.floor != null) el("line", { x1: x(r.floor), x2: x(r.floor), y1: cy - 7, y2: cy + 7, class: "stroke-ink", "stroke-width": 1.5 }, svg);
+        el("circle", { cx: x(r.v.point), cy, r: 4.5, class: "fill-" + r.key + " ring" }, svg);
+        const floorText = r.floor != null ? "Holm floor " + usd(r.floor, 2) + " (used for c*)" : "rule 4, two-sided";
+        const hit = el("rect", { x: x(r.v.lo250) - 8, y: cy - 10, width: x(r.v.hi250) - x(r.v.lo250) + 16, height: 20, class: "hit", role: "img",
+          "aria-label": r.label + ": " + usd(r.v.point, 2) + " per customer, unadjusted 95% range " + usd(r.v.lo250, 2) + " to " + usd(r.v.hi250, 2) + ", " + floorText }, svg);
+        hoverable(hit, () => ({ head: r.label + ", extra spend per customer", rows: [{ key: "bg-" + r.key, value: usd(r.v.point, 2),
+          label: "95% (unadjusted) " + usd(r.v.lo250, 2) + " to " + usd(r.v.hi250, 2) + " · " + floorText }] }));
+        hits.push(hit);
+      });
+      roving(hits);
+      restoreFocus(hits, fi);
+    };
   })();
 
-  const het = D.heterogeneity;
-  $("hetNote").textContent = (het.anySignificant ? "Some" : "None") + " of the " + het.tests + " checks of whether the effect differs between a group's levels (e.g. new vs existing customers) survived correction (smallest corrected p = "
-    + het.minAdjusted.toFixed(2) + "). That is no evidence of a difference, not proof of none.";
+  // what the cost per contact is made of, when opt-outs are entered
+  function costParts() {
+    if (S.o == null) return "";
+    if (S.V == null) return "Your opt-outs are not counted: enter V to price them.";
+    return "Cost per contact " + cents(S.k) + " = " + cents(S.c) + " per message + " + cents(S.oc) + " of opt-outs (" + num(S.o, 1) + " per 1,000 × " + usd(S.V) + ").";
+  }
 
-  // ---------- KPIs ----------
-  function renderKpis() {
-    const { m, c, V, N } = S, s = D.spend[L], r = rule1(L, m, c), ro = rule1(other(L), m, c);
-    $("heroValue").textContent = usd(profit(s.point, m, c));
-    $("heroSub").textContent = "Unadjusted 95% interval " + usd(profit(s.lo250, m, c)) + " to " + usd(profit(s.hi250, m, c))
-      + ", at a " + pct(m, 0) + " margin and " + cents(c) + " per message. An interval above $0 is not a pass: rule 1 uses c* ("
-      + (s.downgraded ? "none" : cents(r.cstar)) + ").";
-    $("tCstar").textContent = s.downgraded ? "none" : cents(r.cstar);
-    $("tCstarSub").textContent = "Best-estimate break-even " + cents(r.be) + "; " + SHORT[other(L)] + " " + (D.spend[other(L)].downgraded ? "none" : cents(ro.cstar))
-      + " (best estimate " + cents(ro.be) + ").";
-    const rule = $("tRule"); rule.textContent = "";
-    E.forEach((e) => {
-      const ok = rule1(e, m, c).pass, row = html("div", "status");
-      row.append(html("span", "ico " + (ok ? "good" : "bad"), ok ? "✓" : "✕"), html("span", null, NAME[e] + ": " + (ok ? "PASS" : "not passed")));
-      rule.appendChild(row);
-    });
-    if (V == null) { $("tOpt").textContent = "—"; $("tOptSub").textContent = "Enter a V above $0."; }
-    else {
-      const rs = rStar(L, m, c, V), f = (x) => (x === "none" ? "none" : pct(x));
-      if (!rs) { $("tOpt").textContent = "not reported"; $("tOptSub").textContent = "Profit at your inputs is zero or negative."; }
+  // ---------- what-if meter (bullet graph per e-mail) ----------
+  function renderMeter() {
+    const box = $("meter"); box.textContent = "";
+    const { m, k } = S, X1 = 0.5;
+    [L, other(L)].forEach((e) => {
+      const s = D.spend[e], r = rule1(e, m, k), st = stateOf(e, m, k), row = html("div", "meter-row");
+      const head = html("div", "status");
+      head.append(icon(st), html("strong", null, NAME[e] + ":"), html("span", null, STATE_TEXT[st]));
+      row.appendChild(head);
+      const W = Math.max(220, Math.min(box.clientWidth || 420, 560)), H = 40, M = { l: 6, r: 12, t: 4, b: 16 }, bh = 14;
+      const x = lin(0, X1, M.l, W - M.r), cs = s.downgraded ? 0 : Math.min(Math.max(r.cstar, 0), X1), be = Math.min(Math.max(r.be, 0), X1);
+      const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+        "aria-label": NAME[e] + ": proven up to " + cents(r.cstar) + ", best-estimate break-even " + cents(r.be) + ", your cost per contact " + cents(k) }, row);
+      el("rect", { x: x(0), y: M.t, width: Math.max(0, x(cs) - x(0)), height: bh, class: "fill-band1" }, svg);
+      el("rect", { x: x(cs), y: M.t, width: Math.max(0, x(be) - x(cs)), height: bh, class: "fill-band2" }, svg);
+      el("rect", { x: x(be), y: M.t, width: Math.max(0, x(X1) - x(be)), height: bh, class: "fill-band3" }, svg);
+      [cs, be].forEach((v) => el("line", { x1: x(v), x2: x(v), y1: M.t - 2, y2: M.t + bh + 2, class: "stroke-neutral", "stroke-width": 1.5 }, svg));
+      el("rect", { x: x(Math.min(k, X1)) - 1.5, y: M.t - 3, width: 3, height: bh + 6, class: "fill-ink" }, svg);
+      for (let v = 0; v <= X1 + 1e-9; v += 0.1) text(svg, x(v), H - 2, centsTick(v), { class: "tick", "text-anchor": v < 1e-9 ? "start" : v > X1 - 1e-9 ? "end" : "middle" });
+      row.appendChild(html("p", "hint", "Your " + cents(k) + (k > X1 ? " (off the scale)" : "") + " is " + (s.downgraded ? "above the proven limit (none: downgraded)" : gap(k, r.cstar, "the proven limit"))
+        + " and " + gap(k, r.be, "the best-estimate break-even") + "."));
+      const fl = floorOf(e);
+      let flip;
+      if (k <= 0) flip = "At $0 per contact the margin cannot change this result.";
       else {
-        $("tOpt").textContent = f(rs[0]);
-        $("tOptSub").textContent = "Share of mailed customers opting out per send, at V = " + usd(V, V % 1 ? 2 : 0) + " (unadjusted 95% interval " + f(rs[1]) + " to " + f(rs[2]) + ").";
+        const needProof = fl > 0 ? k / fl : Infinity, needBe = k / s.point, mPct = (x) => (x < 0.00005 ? "a few thousandths of 1%" : x < 0.0005 ? pct(x, 2) : pct(x, 1));
+        flip = "Same rule-1 formula solved for margin: proof needs a margin above " + (needProof > 1 ? "100% (out of reach)" : mPct(needProof))
+          + "; best-estimate break-even at " + (needBe > 1 ? "above 100%" : mPct(needBe)) + ".";
+      }
+      row.appendChild(html("p", "hint", flip));
+      box.appendChild(row);
+    });
+    const parts = costParts();
+    if (parts) box.appendChild(html("p", "cmp", parts));
+  }
+
+  // ---------- live summary, copy and print ----------
+  function deltaWords(m, k) {
+    if (k > 0) { const [b1, b2] = bPair(k / m); return "a true lift of " + b2 + " per customer (twice the break-even lift " + b1 + ")"; }
+    return "a lift of " + usd(S.delta, 2) + " per customer" + (Math.abs(S.delta - D.holdout.d) < 1e-9 ? " (pre-registered)" : " (your choice; the plan uses " + usd(D.holdout.d, 2) + ")");
+  }
+  function summaryLines() {
+    const { m, c, k, V, N } = S, s = D.spend[L], r = rule1(L, m, k), st = stateOf(L, m, k);
+    const p = profit(s.point, m, k), plo = profit(s.lo250, m, k), phi = profit(s.hi250, m, k), out = [];
+    const what = Math.abs(p) < 0.5 ? "is about break-even, " + (p < 0 ? "slightly negative" : "slightly positive") : (p >= 0 ? "adds about " : "changes profit by about ") + money(p) + " per 1,000 customers per send";
+    out.push("Sending the " + NAME[L] + " to everyone " + what + " (unadjusted 95% range " + usd(plo) + " to " + usd(phi) + ") at a " + pct(m, 0) + " margin and "
+      + cents(k) + " per contact" + (S.oc > 0 ? " (" + cents(c) + " per message + " + cents(S.oc) + " of opt-outs)" : "") + ".");
+    if (st === "proven") out.push("That is proven up to " + cents(r.cstar, Math.abs(k - r.cstar) < 0.0005 ? 2 : 1) + " per contact; your cost is " + gap(k, r.cstar, "that limit").replace(/ \([^)]*\)$/, "") + ".");
+    else if (st === "unproven") out.push("At " + cents(k) + " per contact it is profitable on the best estimate but not proven: your cost is " + gap(k, r.cstar, "the proven limit") + " and " + gap(k, r.be, "the best-estimate break-even") + ".");
+    else out.push("At " + cents(k) + " per contact it loses money on the best estimate: your cost is " + gap(k, r.be, "the break-even") + ". Do not send.");
+    if (V != null) {
+      const rs = rStar(L, m, c, V);
+      const tiny = rs && rs[0] !== "none" && rs[0] * 1000 < 0.05;
+      if (S.o == null && rs && rs[0] !== "none") out.push(tiny ? "Even 0.1 opt-outs per 1,000 mailed customers per send would erase it at V = " + usd(V) + "." : "It stops paying if more than " + perK(rs[0]) + " in 1,000 mailed customers opt out per send at V = " + usd(V) + ".");
+      if (S.o != null) out.push("Your " + num(S.o, 1) + " opt-outs per 1,000 are counted above as a cost; " + (rs && rs[0] !== "none" ? (tiny ? "at this message cost even 0.1 opt-outs per 1,000 would erase the gain." : "at this message cost the e-mail stops paying above " + perK(rs[0], S.o) + " per 1,000.") : "even without them the e-mail does not pay at this message cost."));
+    } else if (S.o != null) out.push("Your opt-outs are not counted: enter V to price them.");
+    if (st !== "loss") {
+      if (k > 0 && !r.pass) out.push("As a paid contact it is not proven at this cost: test before scaling (rule 3), with about " + count(Math.ceil(testPerArm(k / m) / 100) * 100) + " customers per arm.");
+      else if (N != null) {
+        const hs = holdoutSize(m, k, S.delta), h = holdout(N, hs.n);
+        if (h) {
+          const held = round100(h.held), mailed = N - held;
+          out.push("For your " + count(N) + " customers, hold out about " + count(held) + " (" + pct(held / N, 0) + ") for " + D.holdout.weeks
+            + " weeks, sized for 80% power at " + deltaWords(m, k) + "; the " + count(mailed) + " mailed would add about " + usd(round100(p * mailed / 1000))
+            + " per send (range " + usd(round100(plo * mailed / 1000)) + " to " + usd(round100(phi * mailed / 1000)) + "), if they respond as this 2008 US file did.");
+        } else out.push("A base of " + count(N) + " is too small for 80% power at " + deltaWords(m, k) + ": it needs at least about " + count(Math.ceil(4 * hs.n / 100) * 100) + " customers.");
       }
     }
-    // holdout, or the test to run first (ANALYSIS_PLAN.md section 6, rule 3)
-    const hs = holdoutSize(m, c), paid = c > 0;
-    const dText = paid ? "a true lift of " + usd(2 * hs.d, 2) + ", twice the break-even lift of " + usd(hs.d, 2) + " (the read-out tests profit ≤ 0)"
-                       : "a " + usd(hs.d, 2) + " lift per customer";
-    if (m * s.point - c <= 0) {
-      $("tHoldLabel").textContent = "Holdout"; $("tHold").textContent = "none";
-      $("tHoldSub").textContent = "Profit is not positive at your inputs: do not send, so keep no holdout.";
-    } else if (paid && !r.pass) {
-      $("tHoldLabel").textContent = "Paid channel, not proven: test before scaling";
-      $("tHold").textContent = count(Math.ceil(testPerArm(hs.d) / 100) * 100);
-      $("tHoldSub").textContent = "customers per arm for a test read one-sided at 2.5% (profit ≤ 0 vs profit > 0) at δ = cost ÷ margin = " + usd(hs.d, 2)
-        + ". It has 80% power only if the channel's true lift is at least " + usd(2 * hs.d, 2) + ", twice break-even; this e-mail's lift was "
-        + usd(s.point, 2) + ". Do not scale until it passes.";
-    } else if (N == null) {
-      $("tHoldLabel").textContent = "Holdout for your customer base"; $("tHold").textContent = "—";
-      $("tHoldSub").textContent = "Enter your customer base.";
-    } else {
-      $("tHoldLabel").textContent = "Holdout for your customer base";
-      const h = holdout(N, hs.n);
-      if (!h) {
-        $("tHold").textContent = "out of reach";
-        $("tHoldSub").textContent = "Below about " + count(Math.ceil((4 * hs.n) / 100) * 100) + " customers, 80% power for " + dText + " is out of reach.";
-      } else {
-        const held = Math.round(h.held / 100) * 100;
-        $("tHold").textContent = count(held);
-        $("tHoldSub").textContent = "of " + count(N) + " held out for " + D.holdout.weeks + " weeks (" + count(N - held)
-          + " mailed): 80% power for " + dText + ", one-sided 2.5%. Cost of measuring: about "
-          + usd(Math.round((held * (m * s.point - c)) / 10) * 10) + " of profit forgone per send (" + pct(held / N, 0) + " of the base), if each send lifts as this one did.";
-      }
+    return out;
+  }
+  function renderSummary() {
+    const box = $("summary"); box.textContent = "";
+    summaryLines().forEach((t) => box.appendChild(html("p", null, t)));
+  }
+  function inputsText() {
+    return "Inputs: margin " + pct(S.m, 0) + ", " + cents(S.c) + " per message (2008 US cents), opt-outs " + (S.o != null ? num(S.o, 1) + " per 1,000 sends" : "not set")
+      + ", V = " + (S.V != null ? usd(S.V) : "not set") + ", cost per contact " + cents(S.k) + ", customer base " + (S.N != null ? count(S.N) : "not set")
+      + ", " + (stateOf(L, S.m, S.k) === "loss" ? "no holdout or test (do not send)"
+        : S.k > 0 && !rule1(L, S.m, S.k).pass ? "rule-3 test δ = b = cost per contact ÷ margin " + eqUsd2(S.k / S.m)
+        : S.k > 0 ? "holdout δ = b = cost per contact ÷ margin " + eqUsd2(S.k / S.m) + " (paid-channel line)"
+        : "holdout δ " + usd(S.delta, 2) + (Math.abs(S.delta - D.holdout.d) < 1e-9 ? " (pre-registered)" : " (your choice)")) + ".";
+  }
+  const hashString = () => {
+    const q = new URLSearchParams();
+    q.set("m", norm("m")); q.set("c", norm("c")); q.set("v", norm("v")); q.set("n", norm("base"));
+    if (norm("o") !== "") q.set("o", norm("o"));
+    if (Math.abs(+norm("d") - D.holdout.d) > 1e-9) q.set("d", norm("d"));
+    if (norm("g") !== "50") q.set("g", norm("g"));
+    return q.toString();
+  };
+  const fromFile = location.protocol === "file:";
+  const shareURL = () => (fromFile ? PUBLISHED : location.href.split("#")[0]) + "#" + hashString();
+  function summaryText() {
+    return ["Does the e-mail pay? (Hillstrom 2008 e-mail test; the method, not your app's numbers)", ...summaryLines(), inputsText(),
+      "Spend and profit ranges are unadjusted 95% bootstrap ranges. This is an illustration at your inputs; the pre-registered verdict (at 30% margin, $0) is: " + verdictLine,
+      "Plan commit " + D.planCommit + " (self-attested); data SHA-256 " + D.dataSha256 + ".", shareURL()].join("\n");
+  }
+  function copy(textToCopy, what) {
+    const done = () => { $("copyStatus").textContent = what + " copied."; $("copyFallback").hidden = true; };
+    const fail = () => { const t = $("copyFallback"); t.hidden = false; t.value = textToCopy; t.focus(); t.select(); $("copyStatus").textContent = "Copy this text manually (Ctrl+C or Cmd+C)."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(textToCopy).then(done, fail); else fail();
+  }
+  $("copyLink").addEventListener("click", () => { saveHash(); copy(shareURL(), fromFile ? "Link to the published page" : "Link"); });
+  $("copySummary").addEventListener("click", () => { saveHash(); copy(summaryText(), "Summary"); });
+  $("printBtn").addEventListener("click", () => window.print());
+  let openBefore = [];
+  addEventListener("beforeprint", () => {
+    saveHash();
+    $("printHead").textContent = inputsText() + " " + shareURL();
+    openBefore = [...document.querySelectorAll("details")].map((d) => d.open);
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+  addEventListener("afterprint", () => { document.querySelectorAll("details").forEach((d, i) => { d.open = openBefore[i]; }); });
+
+  // ---------- headline figures ----------
+  function renderKpis() {
+    const { m, c, k, V } = S, s = D.spend[L], r = rule1(L, m, k), ro = rule1(other(L), m, k);
+    const p = profit(s.point, m, k);
+    $("heroValue").textContent = money(p);
+    $("heroSub").textContent = "Low end of the unadjusted 95% range " + usd(profit(s.lo250, m, k)) + ", high end " + usd(profit(s.hi250, m, k))
+      + ", at a " + pct(m, 0) + " margin and " + cents(k) + " per contact. An interval above $0 is not a pass: rule 1 uses c* (" + (s.downgraded ? "none" : cents(r.cstar)) + ").";
+    const base = profit(s.point, 0.30, 0);
+    $("heroCmp").textContent = Math.abs(m - 0.30) < 1e-9 && k === 0 ? "This is the base case (30% margin, $0)." : "vs the base case (30%, $0): " + signed(p - base) + " per 1,000.";
+    $("tCstar").textContent = s.downgraded ? "none" : cents(r.cstar);
+    $("tCstarSub").textContent = "Best-estimate break-even " + cents(r.be) + "; " + SHORT[other(L)] + " " + (os.downgraded ? "none" : cents(ro.cstar)) + " (best estimate " + cents(ro.be) + ").";
+    $("tCstarCmp").textContent = "Your cost per contact (" + cents(k) + ") is " + gap(k, r.cstar, "it").replace(/ \([^)]*\)$/, "") + ".";
+    const meter = $("tOptMeter"); meter.textContent = "";
+    if (V == null) { $("tOpt").textContent = "—"; $("tOptSub").textContent = "Enter a V of $1 or more."; $("tOptCmp").textContent = ""; return; }
+    const rs = rStar(L, m, c, V);
+    if (!rs) { $("tOpt").textContent = "not reported"; $("tOptSub").textContent = "Profit at this message cost is zero or negative before any opt-outs."; $("tOptCmp").textContent = ""; return; }
+    const per = rs.map((x) => (x === "none" ? null : x * 1000));
+    $("tOpt").textContent = perK(rs[0], S.o) + " per 1,000";
+    $("tOptSub").textContent = "Opt-outs per 1,000 mailed, per send, that wipe out the profit at " + cents(c) + " per message and V = " + usd(V)
+      + " (low end " + (per[1] == null ? "none" : perK(rs[1])) + ", high end " + perK(rs[2]) + ").";
+    const W = Math.min(220, meter.clientWidth || 220), H = 30, top = Math.max(per[2], S.o || 0) * 1.15 || 1, x = lin(0, top, 4, W - 4);
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Break-even opt-outs per 1,000: low end " + (per[1] == null ? "none" : perK(rs[1])) + ", estimate " + perK(rs[0]) + ", high end " + perK(rs[2]) + (S.o != null ? "; yours " + num(S.o, 1) : "") }, meter);
+    el("rect", { x: x(0), y: 8, width: x(top) - x(0), height: 8, class: "fill-band1" }, svg);
+    el("rect", { x: x(per[1] == null ? 0 : per[1]), y: 8, width: x(per[2]) - x(per[1] == null ? 0 : per[1]), height: 8, class: "fill-band2" }, svg);
+    el("line", { x1: x(per[0]), x2: x(per[0]), y1: 4, y2: 20, class: "stroke-neutral", "stroke-width": 2 }, svg);
+    if (S.o != null) el("rect", { x: x(Math.min(S.o, top)) - 1.5, y: 2, width: 3, height: 20, class: "fill-ink" }, svg);
+    text(svg, 4, H - 1, "0", { class: "tick" });
+    text(svg, W - 4, H - 1, num(top, 1), { class: "tick", "text-anchor": "end" });
+    if (S.o == null) $("tOptCmp").textContent = "Enter your opt-outs per 1,000 sends above: they are then counted as a cost per contact.";
+    else {
+      const o = S.o;
+      $("tOptCmp").textContent = r.pass ? "Yours (" + num(o, 1) + "): profit still proven with them counted; " + cents(k) + " per contact is " + gap(k, r.cstar, "c*") + "."
+        : o < per[0] ? "Yours (" + num(o, 1) + "): below the best-estimate break-even, but profit is not proven at " + cents(k) + " per contact (above c*)."
+        : "Yours (" + num(o, 1) + "): erases the gain on the best estimate.";
     }
   }
 
-  // ---------- chart 1: profit vs cost per message ----------
+  // ---------- what the e-mail changed (funnel) ----------
+  function renderFunnel() {
+    const box = $("funnel"); box.textContent = "";
+    const A = D.armTotals, rate = (a, k) => (1000 * A[a][k]) / A[a].customers;
+    const rows = [
+      { name: "Visited", k: "visitors", ci: (e) => D.secondary.visit[e], fmt: (v) => v.toFixed(0), dfmt: (v) => sgn(v, 1) },
+      { name: "Bought", k: "converters", ci: (e) => D.secondary.conversion[e], fmt: (v) => v.toFixed(1), dfmt: (v) => sgn(v, 1) },
+      { name: "Spend", k: "spend", ci: (e) => ({ diff: D.spend[e].point, lo: D.spend[e].lo250, hi: D.spend[e].hi250 }), fmt: (v) => usd(v), dfmt: (v) => signed(v) },
+    ];
+    const trows = [];
+    E.forEach((e) => {
+      const col = html("div"); col.appendChild(html("h3", null, NAME[e]));
+      rows.forEach((r) => {
+        const max = Math.max(rate("No", r.k), ...E.map((x) => rate(x, r.k)));
+        const fr = html("div", "frow"), b0 = rate("No", r.k), b1 = rate(e, r.k), ci = r.ci(e);
+        fr.appendChild(html("div", "fname", r.name));
+        [[b0, "bg-muted", "not mailed"], [b1, "bg-" + e, "mailed"]].forEach(([v, cls, lab]) => {
+          const line = html("div", "fbar"), bar = html("i", cls);
+          bar.style.width = Math.max(2, (160 * v) / max) + "px";
+          line.append(bar, document.createTextNode(r.fmt(v) + " " + lab));
+          fr.appendChild(line);
+        });
+        fr.appendChild(html("div", "fdiff", r.dfmt(1000 * ci.diff) + " per 1,000 (95% " + r.dfmt(1000 * ci.lo) + " to " + r.dfmt(1000 * ci.hi) + ")"
+          + (r.k === "spend" ? " · " + sgn(100 * D.relativeLift[e].point, 0) + "% relative (" + num(100 * D.relativeLift[e].lo250, 0) + "% to " + num(100 * D.relativeLift[e].hi250, 0) + "%)" : "")));
+        col.appendChild(fr);
+        trows.push([NAME[e], r.name, r.fmt(b0), r.fmt(b1), r.dfmt(1000 * ci.diff) + " (" + r.dfmt(1000 * ci.lo) + " to " + r.dfmt(1000 * ci.hi) + ")", r.k === "spend" ? "primary (bootstrap)" : "supporting (Newcombe)"]);
+      });
+      box.appendChild(col);
+    });
+    const perBuyer = (a) => A[a].spend / A[a].converters;
+    let note = "Average spend per buyer was similar (" + E.map((e) => SHORT[e] + " " + usd(perBuyer(e), 2)).join(", ") + ", no e-mail " + usd(perBuyer("No"), 2)
+      + "): consistent with more buyers rather than bigger baskets, but descriptive only (not causal, because the e-mail changes who buys).";
+    if (S.k > 0) {
+      note += " Post hoc, descriptive: cost per extra buyer at " + cents(S.k) + " per contact: " + E.map((e) => {
+        const cv = D.secondary.conversion[e];
+        return SHORT[e] + " " + usd(S.k / cv.diff, 2) + (cv.lo > 0 ? " (95% unadjusted, from the Newcombe interval: " + usd(S.k / cv.hi, 2) + " to " + usd(S.k / cv.lo, 2) + ")" : "");
+      }).join(", ") + ".";
+    }
+    $("funnelNote").textContent = note;
+    table($("tableFunnel"), ["E-mail", "Step", "Not mailed per 1,000", "Mailed per 1,000", "Difference (95%)", "Result type"], trows, [0, 1]);
+  }
+
+  // ---------- chart: profit vs cost per contact (a slider-like readout: arrows, Home/End, click or tap) ----------
   let cursorCost = 0;
   function renderProfit() {
     const box = $("chartProfit"), hadFocus = box.contains(document.activeElement);
     box.textContent = "";
-    const W = Math.max(300, box.clientWidth), H = 300, M = { t: 26, r: W < 520 ? 92 : 112, b: 42, l: 54 };
-    const X1 = 0.5, { m, c } = S;
+    const W = chartWidth(box), H = 300, M = { t: 26, r: W < 520 ? 92 : 112, b: 42, l: 54 };
+    const X1 = 0.5, { m, k } = S;
     let lo = 0, hi = 0;
     E.forEach((e) => { lo = Math.min(lo, profit(D.spend[e].lo250, m, X1)); hi = Math.max(hi, profit(D.spend[e].hi250, m, 0)); });
     const dy = domain(lo, hi, 5);
@@ -458,140 +893,267 @@ footer p + p { margin-top: 6px; }
       text(svg, M.l - 8, y(v) + 4, usd(v), { class: "tick", "text-anchor": "end" });
     });
     for (let v = 0; v <= X1 + 1e-9; v += 0.1) text(svg, x(v), H - M.b + 18, centsTick(v), { class: "tick", "text-anchor": "middle" });
-    text(svg, (M.l + W - M.r) / 2, H - 6, "Cost per message", { class: "axis-title", "text-anchor": "middle" });
+    text(svg, (M.l + W - M.r) / 2, H - 6, "Cost per contact", { class: "axis-title", "text-anchor": "middle" });
     E.forEach((e) => {
-      const s = D.spend[e];
-      const pts = [[0, s.hi250], [X1, s.hi250], [X1, s.lo250], [0, s.lo250]].map(([k, d]) => x(k) + "," + y(profit(d, m, k))).join(" ");
+      const s = D.spend[e], edge = (d) => [[0, d], [X1, d]].map(([kk, dd]) => [x(kk), y(profit(dd, m, kk))]);
+      const pts = [[0, s.hi250], [X1, s.hi250], [X1, s.lo250], [0, s.lo250]].map(([kk, d]) => x(kk) + "," + y(profit(d, m, kk))).join(" ");
       el("polygon", { points: pts, class: "fill-" + e, "fill-opacity": 0.1 }, svg);
+      ["hi250", "lo250"].forEach((key) => { const [a, b] = edge(s[key]); el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "stroke-" + e, "stroke-width": 1 }, svg); });
     });
-    el("line", { x1: x(c), x2: x(c), y1: M.t, y2: H - M.b, class: "ref" }, svg);  // over the bands, under the lines
-    text(svg, x(c) + (c > 0.4 ? -6 : 6), M.t - 8, "Your cost " + cents(c), { class: "ref-label", "text-anchor": c > 0.4 ? "end" : "start" });
+    if (k <= X1) {
+      el("line", { x1: x(k), x2: x(k), y1: M.t, y2: H - M.b, class: "ref" }, svg);
+      text(svg, x(k) + (k > 0.4 ? -6 : 6), M.t - 8, "Your cost " + cents(k), { class: "ref-label", "text-anchor": k > 0.4 ? "end" : "start" });
+    } else text(svg, W - M.r, M.t - 8, "Your cost " + cents(k) + " is off the chart", { class: "ref-label", "text-anchor": "end" });
     const legend = $("profitLegend"); legend.textContent = "";
     const ends = E.map((e) => y(profit(D.spend[e].point, m, X1)));
-    if (Math.abs(ends[0] - ends[1]) < 14) {  // keep end labels from colliding
-      const mid = (ends[0] + ends[1]) / 2, s = ends[0] <= ends[1] ? -1 : 1;
-      ends[0] = mid + 7 * s; ends[1] = mid - 7 * s;
-    }
+    if (Math.abs(ends[0] - ends[1]) < 14) { const mid = (ends[0] + ends[1]) / 2, sg = ends[0] <= ends[1] ? -1 : 1; ends[0] = mid + 7 * sg; ends[1] = mid - 7 * sg; }
     E.forEach((e, i) => {
-      const s = D.spend[e], r = rule1(e, m, 0), line = (k) => [x(k), y(profit(s.point, m, k))];
+      const s = D.spend[e], r = rule1(e, m, 0), line = (kk) => [x(kk), y(profit(s.point, m, kk))];
       const proven = s.downgraded ? 0 : Math.max(0, Math.min(r.cstar, X1));
-      if (proven > 0) el("line", { x1: line(0)[0], y1: line(0)[1], x2: line(proven)[0], y2: line(proven)[1], class: "stroke-" + e, "stroke-width": 2, "stroke-linecap": "round" }, svg);
-      el("line", { x1: line(proven)[0], y1: line(proven)[1], x2: line(X1)[0], y2: line(X1)[1], class: "stroke-" + e, "stroke-width": 2, "stroke-opacity": 0.4, "stroke-linecap": "round" }, svg);
+      if (proven > 0) el("line", { x1: line(0)[0], y1: line(0)[1], x2: line(proven)[0], y2: line(proven)[1], class: "stroke-" + e, "stroke-width": 2.5, "stroke-linecap": "round" }, svg);
+      el("line", { x1: line(proven)[0], y1: line(proven)[1], x2: line(X1)[0], y2: line(X1)[1], class: "stroke-" + e, "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
       if (proven > 0) el("circle", { cx: line(proven)[0], cy: line(proven)[1], r: 4.5, class: "fill-" + e + " ring" }, svg);
       if (r.be > 0 && r.be <= X1) el("circle", { cx: x(r.be), cy: y(0), r: 4, class: "hollow stroke-" + e }, svg);
+      if (k <= X1) el("rect", { x: x(k) - 3, y: y(profit(s.point, m, k)) - 3, width: 6, height: 6, class: "fill-" + e + " ring" }, svg);
       text(svg, W - M.r + 8, ends[i] + 4, NAME[e], { class: "end-label" });
       const item = html("span");
       item.append(html("i", "line-key bg-" + e), document.createTextNode(NAME[e] + ": profit proven up to " + (s.downgraded ? "none" : cents(r.cstar)) + " (filled dot), break-even " + cents(r.be) + " (open dot)"));
       legend.appendChild(item);
     });
-    $("profitHint").textContent = "At a " + pct(m, 0) + " margin. Line: best estimate, solid while profit is proven (rule 1, corrected for testing two e-mails) and faded after. Band: unadjusted 95% interval. Keyboard: arrow keys move 0.5¢ (Shift for 5¢), Home and End jump to the ends.";
+    $("profitHint").textContent = "At a " + pct(m, 0) + " margin. Line: best estimate, solid while profit is proven (rule 1), dashed after; small squares mark your cost per contact. Band (with thin edges): unadjusted 95% interval. Keyboard: arrow keys move 0.5¢ (Shift for 5¢), Home and End jump to the ends; click or tap to read a cost.";
     const cur = el("line", { y1: M.t, y2: H - M.b, class: "cursor", visibility: "hidden" }, svg);
-    const hit = el("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, class: "hit", role: "img", tabindex: 0,
-      "aria-label": "Profit per 1,000 customers by cost per message. Use the arrow keys to read values." }, svg);
-    const read = (k) => E.map((e) => {
-      const s = D.spend[e], ok = rule1(e, m, k).pass;
-      return { key: "bg-" + e, value: usd(profit(s.point, m, k)),
-        label: NAME[e] + " · 95% (unadjusted) " + usd(profit(s.lo250, m, k)) + " to " + usd(profit(s.hi250, m, k)) + " · " + (ok ? "✓ proven" : "✕ not proven") };
+    const hit = el("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, class: "hit", role: "slider", tabindex: 0,
+      "aria-label": "Cost per contact to read profit at", "aria-orientation": "horizontal", "aria-valuemin": 0, "aria-valuemax": 50, "aria-valuenow": +(cursorCost * 100).toFixed(1) }, svg);
+    const read = (kk) => E.map((e) => {
+      const s = D.spend[e];
+      return { key: "bg-" + e, value: usd(profit(s.point, m, kk)),
+        label: NAME[e] + " · 95% (unadjusted) " + usd(profit(s.lo250, m, kk)) + " to " + usd(profit(s.hi250, m, kk)) + " · " + STATE_WORD[stateOf(e, m, kk)] };
     });
-    const place = (k, px, py) => {
-      cursorCost = k;
-      cur.setAttribute("x1", x(k)); cur.setAttribute("x2", x(k)); cur.setAttribute("visibility", "visible");
-      showTip(px, py, read(k), "At " + cents(k) + " per message, " + pct(m, 0) + " margin");
+    const place = (kk) => {
+      cursorCost = kk;
+      cur.setAttribute("x1", x(kk)); cur.setAttribute("x2", x(kk)); cur.setAttribute("visibility", "visible");
+      hit.setAttribute("aria-valuenow", +(kk * 100).toFixed(1));
+      hit.setAttribute("aria-valuetext", cents(kk) + ": " + read(kk).map((r) => r.label.split(" · ")[0] + " " + r.value + " per 1,000, " + r.label.split(" · ").pop()).join("; "));
+      const at = { getBoundingClientRect: () => { const b = svg.getBoundingClientRect(), px = b.left + x(kk); return { left: px, right: px, top: b.top + M.t, bottom: b.top + M.t, height: 0 }; },
+        vis: () => hit.getBoundingClientRect(), isConnected: true };
+      showTip(at, read(kk), "At " + cents(kk) + " per contact, " + pct(m, 0) + " margin", "top");
     };
-    hit.addEventListener("pointermove", (ev) => {
-      const b = svg.getBoundingClientRect();
-      const k = Math.min(X1, Math.max(0, Math.round((((ev.clientX - b.left - M.l) / (W - M.l - M.r)) * X1) / 0.005) * 0.005));
-      place(k, ev.clientX, ev.clientY);
-    });
-    const leave = () => { cur.setAttribute("visibility", "hidden"); hideTip(); };
-    hit.addEventListener("pointerleave", leave);
+    const kAt = (clientX) => { const b = svg.getBoundingClientRect(); return Math.min(X1, Math.max(0, Math.round((((clientX - b.left - M.l) / (W - M.l - M.r)) * X1) / 0.005) * 0.005)); };
+    hit.addEventListener("pointermove", (ev) => { if (ev.pointerType !== "touch") place(kAt(ev.clientX)); });
+    let downPrev = null;  // a press sets the cost before focus shows it; a press that turns into a pan puts it back
+    hit.addEventListener("pointerdown", (ev) => { downPrev = cursorCost; cursorCost = kAt(ev.clientX); });
+    hit.addEventListener("pointercancel", () => { if (downPrev != null) cursorCost = downPrev; downPrev = null; });
+    hit.addEventListener("click", (ev) => { ev.stopPropagation(); place(kAt(ev.clientX)); });
+    const leave = () => { cur.setAttribute("visibility", "hidden"); hideSoon(); };
+    hit.addEventListener("pointerleave", (ev) => { if (ev.pointerType !== "touch") leave(); });
     hit.addEventListener("blur", leave);
-    const atKey = (k) => { const b = svg.getBoundingClientRect(); place(k, b.left + x(k), b.top + M.t); };
-    hit.addEventListener("focus", () => atKey(cursorCost));
+    hit.addEventListener("focus", () => place(cursorCost));
     hit.addEventListener("keydown", (ev) => {
       const step = ev.shiftKey ? 0.05 : 0.005;
-      const k = { ArrowRight: cursorCost + step, ArrowUp: cursorCost + step, ArrowLeft: cursorCost - step, ArrowDown: cursorCost - step, Home: 0, End: X1 }[ev.key];
-      if (k == null) return;
+      const kk = { ArrowRight: cursorCost + step, ArrowUp: cursorCost + step, ArrowLeft: cursorCost - step, ArrowDown: cursorCost - step, Home: 0, End: X1 }[ev.key];
+      if (kk == null) return;
       ev.preventDefault();
-      atKey(Math.min(X1, Math.max(0, +k.toFixed(3))));
+      place(Math.min(X1, Math.max(0, +kk.toFixed(3))));
     });
     if (hadFocus) hit.focus();
     const costs = [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5];
-    if (!costs.some((k) => Math.abs(k - c) < 1e-9)) costs.push(c);
+    if (!costs.some((kk) => Math.abs(kk - k) < 1e-9)) costs.push(k);
     costs.sort((a, b) => a - b);
-    table($("tableProfit"), ["Cost per message", "Men's profit per 1,000 (unadjusted 95%)", "Men's rule 1", "Women's profit per 1,000 (unadjusted 95%)", "Women's rule 1"],
-      costs.map((k) => [cents(k) + (Math.abs(k - c) < 1e-9 ? " (your cost)" : "")].concat(...E.map((e) => {
+    table($("tableProfit"), ["Cost per contact", "Men's profit per 1,000 (unadjusted 95%)", "Men's status (rule 1 / best estimate)", "Women's profit per 1,000 (unadjusted 95%)", "Women's status (rule 1 / best estimate)"],
+      costs.map((kk) => [cents(kk) + (Math.abs(kk - k) < 1e-9 ? " (your cost)" : "")].concat(...E.map((e) => {
         const s = D.spend[e];
-        return [usd(profit(s.point, m, k)) + " (" + usd(profit(s.lo250, m, k)) + " to " + usd(profit(s.hi250, m, k)) + ")", rule1(e, m, k).pass ? "PASS" : "not passed"];
+        return [money(profit(s.point, m, kk)) + " (" + usd(profit(s.lo250, m, kk)) + " to " + usd(profit(s.hi250, m, kk)) + ")", STATE_WORD[stateOf(e, m, kk)]];
       }))));
   }
 
-  // ---------- chart 2: break-even by customer group ----------
-  function renderLevels() {
-    const box = $("chartLevels"), focusIdx = [...box.querySelectorAll(".hit")].indexOf(document.activeElement);
+  // ---------- scenario grid (the pre-registered margin x cost-per-contact sensitivity) ----------
+  function renderGrid() {
+    const pick = $("gridPick");
+    if (!pick.children.length) {
+      [L, other(L)].forEach((e) => {
+        const lab = html("label"), inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "gridE"; inp.value = e; inp.checked = e === S.gridE;
+        inp.addEventListener("change", () => { S.gridE = e; renderGrid(); });
+        lab.append(inp, document.createTextNode(NAME[e]));
+        pick.appendChild(lab);
+      });
+    }
+    const e = S.gridE, box = $("gridBox"), fi = focusIndex(box, "button");
     box.textContent = "";
-    const rows = [{ type: "row", label: "All customers", group: "All customers", share: 1, Mens: D.spend.Mens, Womens: D.spend.Womens, bold: true }];
+    const t = document.createElement("table"); t.className = "grid-table";
+    t.appendChild(html("caption", "sr-only", "Profit per 1,000 customers for the " + NAME[e] + " by margin (rows) and cost per contact (columns). Proven means rule 1 passes; unproven and loss mean it fails, with best-estimate profit positive or not."));
+    const hr = document.createElement("tr");
+    hr.appendChild(html("th", null, "Margin \\ cost per contact"));
+    D.grid[e][0].cells.forEach((cell) => hr.appendChild(html("th", null, cents(cell.c))));
+    hr.appendChild(html("th", "left", "Limits"));
+    t.appendChild(hr);
+    let onGrid = false;
+    D.grid[e].forEach((row) => {
+      const tr = document.createElement("tr"), th = html("th", null, pct(row.m, 0));
+      th.scope = "row"; tr.appendChild(th);
+      row.cells.forEach((cell) => {
+        const st = cell.passes ? "proven" : cell.profit > 0 ? "unproven" : "loss";
+        const td = document.createElement("td"), b = html("button", st), mark = html("span", "state", { proven: "✓ ", unproven: "~ ", loss: "✕ " }[st] + GRID_WORD[st]);
+        b.type = "button";
+        b.append(document.createTextNode(usd(cell.profit)), mark);
+        b.setAttribute("aria-label", usd(cell.profit) + " " + GRID_WORD[st] + ": set margin " + pct(row.m, 0) + " and " + cents(cell.c) + " per message (" + NAME[e] + ", per 1,000 customers)");
+        if (Math.abs(S.m - row.m) < 1e-9 && Math.abs(S.k - cell.c) < 1e-9) { b.setAttribute("aria-current", "true"); onGrid = true; }
+        b.addEventListener("click", () => { inputs.m.value = Math.round(row.m * 100); inputs.c.value = +(cell.c * 100).toFixed(1); update(true); });
+        td.appendChild(b); tr.appendChild(td);
+      });
+      tr.appendChild(html("td", "limits", "proven up to " + cents(row.cstar) + " · break-even " + cents(row.be)));
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+    restoreFocus([...box.querySelectorAll("button")], fi);
+    const inRange = S.m >= 0.1 - 1e-9 && S.m <= 0.5 + 1e-9;
+    const oc = S.oc > 0 ? " Clicking sets the message cost; your opt-outs add " + cents(S.oc) + ", so your cost per contact is " + cents(S.k) + "." : "";
+    $("gridNote").textContent = (onGrid ? "Your inputs are the outlined cell." : !inRange
+      ? "Your margin (" + pct(S.m, 0) + ") is outside the pre-registered grid (10–50%): the meter and charts extend the same formula by arithmetic."
+      : S.k > 0.5 + 1e-9 ? "Your cost per contact (" + cents(S.k) + ") is above the grid's highest cost (50.0¢): the meter and charts extend the same formula by arithmetic."
+      : "Your inputs (" + pct(S.m, 0) + ", " + cents(S.k) + " per contact) fall between grid cells; the meter above uses the same formula.") + oc;
+  }
+
+  // ---------- cost of learning more ----------
+  function renderLearning() {
+    const { m, k, N } = S, s = D.spend[L], r = rule1(L, m, k), st = stateOf(L, m, k);
+    const dl = $("deltaLabel"), dOut = $("deltaOut");
+    $("delta").disabled = st === "loss" || k > 0;
+    if (st === "loss") { dl.textContent = "Lift to detect (δ)"; dOut.textContent = "not used: do not send"; }
+    else if (k > 0) {
+      dl.textContent = "Break-even lift b = cost per contact ÷ margin";
+      dOut.textContent = usd2(k / m) + (r.pass ? " (paid-channel holdout line, plan section 6; 80% power at 2b)" : " (rule 3 test; 80% power at 2b)");
+    } else {
+      dl.textContent = "Smallest lift per customer to detect (δ, free channel)";
+      dOut.textContent = usd(S.delta, 2) + (Math.abs(S.delta - D.holdout.d) < 1e-9 ? " (pre-registered)" : " (your choice; the plan uses " + usd(D.holdout.d, 2) + ")");
+    }
+    const hs = holdoutSize(m, k, S.delta), lv = $("learnValue"), sub = $("learnSub");
+    if (st === "loss") { lv.textContent = "No holdout: do not send."; sub.textContent = "Profit is not positive at your inputs, so the plan keeps no holdout and runs no test."; }
+    else if (k > 0 && !r.pass) {
+      lv.textContent = "Paid contact, not proven: test before scaling with about " + count(Math.ceil(testPerArm(hs.d) / 100) * 100) + " customers per arm (rule 3).";
+      sub.textContent = "Read one-sided at 2.5% (profit ≤ 0 vs profit > 0) at δ = b = " + bPair(hs.d)[0] + ". It has 80% power only if the channel's true lift is at least "
+        + bPair(hs.d)[1] + ", twice break-even; this e-mail's lift was " + usd(s.point, 2) + ".";
+    } else if (N == null) { lv.textContent = "Enter your customer base above."; sub.textContent = ""; }
+    else {
+      const h = holdout(N, hs.n), dText = deltaWords(m, k);
+      if (!h) { lv.textContent = "Out of reach for a base of " + count(N) + "."; sub.textContent = "80% power for " + dText + " needs at least about " + count(Math.ceil(4 * hs.n / 100) * 100) + " customers in total."; }
+      else {
+        const held = round100(h.held);
+        lv.textContent = "Hold out about " + count(held) + " of " + count(N) + " for " + D.holdout.weeks + " weeks: set your CRM tool's control group to about " + pct(held / N, 0) + ".";
+        sub.textContent = "80% power for " + dText + "; a base of at least about " + count(Math.ceil(4 * hs.n / 100) * 100) + " is needed. Cost of measuring (post hoc): about "
+          + usd(Math.round((held * (m * s.point - k)) / 10) * 10) + " of profit forgone per send, if each send lifts as this one did.";
+      }
+    }
+    const list = $("nextTests"); list.textContent = "";
+    const add = (t) => list.appendChild(html("li", null, t));
+    add("Follow-up or head-to-head test at δ " + usd(D.holdout.d, 2) + ": about " + count(Math.ceil(D.holdout.followup_n_per_arm / 100) * 100) + " customers per arm (two-sided 5%, 80% power).");
+    add(S.G > 0 && m > 0 ? "To confirm a targeting gain of " + usd(S.G) + " profit per 1,000 customers at a " + pct(m, 0) + " margin: about "
+      + count(Math.ceil(testPerArm(S.G / (1000 * m)) / 100) * 100) + " customers per arm (post hoc, approximate)." : "Enter a targeting gain of $1 or more.");
+    const big = D.policies.filter((p) => p.G.G_point > 0).map((p) => p.name + " (" + signed(policyGain(p, "G_point", m, 0)) + " per 1,000 at your margin): about "
+      + num(testPerArm(p.G.G_point) / 1e6, 0) + " million per arm");
+    if (big.length) add("Confirming the estimated targeting gains would take " + big.join("; ") + ". They are low priority (post hoc).");
+  }
+
+  // ---------- chart: break-even by customer group ----------
+  function renderLevels() {
+    const pick = $("focusPick");
+    const groups = ["All", ...new Set(D.levels.map((l) => l.group))];
+    if (!pick.children.length) {
+      groups.forEach((g) => {
+        const lab = html("label"), inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "focus"; inp.value = g; inp.checked = g === S.focus;
+        inp.addEventListener("change", () => { S.focus = g; renderLevels(); });
+        lab.append(inp, document.createTextNode(g === "All" ? "All groups" : g));
+        pick.appendChild(lab);
+      });
+    }
+    const het = D.heterogeneity, { m, k } = S;
+    if (S.focus === "All") $("levelNote").textContent = (het.anySignificant ? "Some" : "None") + " of the " + het.tests + " checks of whether the effect differs between a group's levels survived correction (smallest corrected p = "
+      + het.minAdjusted.toFixed(2) + "): no evidence of a difference, not proof of none. Pick a group to see its checks.";
+    else {
+      const rows = het.rows.filter((r) => r.group === S.focus);
+      const nm = (c) => c.replace("Womens", "Women's").replace("Mens", "Men's").replace("vs No", "vs no e-mail");
+      $("levelNote").textContent = S.focus + ": does the effect differ across its levels? Benjamini–Hochberg-adjusted p = "
+        + rows.map((r) => r.adj.toFixed(2) + " (" + nm(r.comparison) + ")").join(", ") + (rows.some((r) => r.sig) ? ": a difference survives correction." : ": no evidence of a difference.");
+    }
+    $("levelCstar").textContent = "For all customers, profit is proven only below c* (" + E.map((e) => SHORT[e] + " " + (D.spend[e].downgraded ? "none" : cents(rule1(e, m, 0).cstar))).join(", ")
+      + " at your margin; black ticks on the first row), not at the interval's low end.";
+    const box = $("chartLevels"), fi = focusIndex(box, ".hit");
+    box.textContent = "";
+    const A = D.armTotals, cnt = (a) => ({ customers: A[a].customers, converters: A[a].converters });
+    const rows = [{ type: "row", label: "All customers", group: "All customers", share: 1, Mens: D.spend.Mens, Womens: D.spend.Womens,
+      counts: { No: cnt("No"), Mens: cnt("Mens"), Womens: cnt("Womens") }, bold: true }];
     let g = null;
     D.levels.forEach((l) => { if (l.group !== g) { g = l.group; rows.push({ type: "head", label: g }); } rows.push(Object.assign({ type: "row", label: l.level }, l)); });
-    const W = Math.max(300, box.clientWidth), narrow = W < 520;
-    const { m, c } = S, RH = 30, GH = 26, M = { t: 28, r: 16, b: 40, l: narrow ? 128 : 190 };
+    const W = chartWidth(box), narrow = W < 520;
+    const RH = 30, GH = 26, M = { t: 28, r: 16, b: 40, l: W < 360 ? 104 : narrow ? 128 : 190 };
     const H = M.t + M.b + rows.reduce((h, r) => h + (r.type === "head" ? GH : RH), 0);
-    let lo = Math.min(0, c), hi = Math.max(0.05, c);
+    const kk = Math.min(k, 1);
+    let lo = Math.min(0, kk), hi = Math.max(0.05, kk);
     rows.forEach((r) => { if (r.type === "row") E.forEach((e) => { lo = Math.min(lo, m * r[e].lo250); hi = Math.max(hi, m * r[e].hi250); }); });
-    const dx = domain(lo, hi, 6), x = lin(dx.d0, dx.d1, M.l, W - M.r);
+    const dx = domain(lo, hi, W < 360 ? 4 : 6), x = lin(dx.d0, dx.d1, M.l, W - M.r);
     const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H }, box);
     dx.ticks.forEach((v) => {
       el("line", { x1: x(v), x2: x(v), y1: M.t, y2: H - M.b, class: Math.abs(v) < 1e-12 ? "axis" : "grid" }, svg);
       text(svg, x(v), H - M.b + 18, centsTick(v), { class: "tick", "text-anchor": "middle" });
     });
-    text(svg, (M.l + W - M.r) / 2, H - 6, "Break-even cost per message", { class: "axis-title", "text-anchor": "middle" });
-    el("line", { x1: x(c), x2: x(c), y1: M.t, y2: H - M.b, class: "ref" }, svg);
-    const flip = x(c) > W - M.r - 90;
-    text(svg, x(c) + (flip ? -6 : 6), M.t - 10, "Your cost " + cents(c), { class: "ref-label", "text-anchor": flip ? "end" : "start" });
+    text(svg, (M.l + W - M.r) / 2, H - 6, "Break-even cost per contact", { class: "axis-title", "text-anchor": "middle" });
+    if (k <= dx.d1) {
+      el("line", { x1: x(k), x2: x(k), y1: M.t, y2: H - M.b, class: "ref" }, svg);
+      const flip = x(k) > W - M.r - 90;
+      text(svg, x(k) + (flip ? -6 : 6), M.t - 10, "Your cost " + cents(k), { class: "ref-label", "text-anchor": flip ? "end" : "start" });
+    } else text(svg, W - M.r, M.t - 10, "Your cost " + cents(k) + " is off the chart", { class: "ref-label", "text-anchor": "end" });
     const hits = [];
     let yy = M.t;
     rows.forEach((r) => {
+      const dim = S.focus !== "All" && !r.bold && (r.type === "head" ? r.label : r.group) !== S.focus;
       if (r.type === "head") { text(svg, 0, yy + GH - 8, r.label, { class: "group-label" }); yy += GH; return; }
-      text(svg, r.bold || narrow ? 0 : 10, yy + RH / 2 + 4, r.label, { class: "row-label", "font-weight": r.bold ? 600 : 400, "font-size": narrow ? 11 : 12.5 });
+      text(svg, r.bold || narrow ? 0 : 10, yy + RH / 2 + 4, r.label, { class: "row-label" + (dim ? " quiet" : ""), "font-weight": r.bold ? 600 : 400, "font-size": narrow ? 11 : 12.5 });
       const where = r.bold ? r.label : r.group + ": " + r.label;
       E.forEach((e, i) => {
-        const v = r[e], cy = yy + RH / 2 + (i ? 5 : -5);
-        el("line", { x1: x(m * v.lo250), x2: x(m * v.hi250), y1: cy, y2: cy, class: "stroke-" + e, "stroke-width": 2, "stroke-linecap": "round" }, svg);
-        el("circle", { cx: x(m * v.point), cy, r: 4, class: "fill-" + e + " ring" }, svg);
+        const v = r[e], cy = yy + RH / 2 + (i ? 5 : -5), ct = r.counts || {}, marks = el("g", dim ? { class: "dim" } : {}, svg);
+        el("line", { x1: x(m * v.lo250), x2: x(m * v.hi250), y1: cy, y2: cy, class: "stroke-" + e, "stroke-width": 2, "stroke-linecap": "round" }, marks);
+        if (i) el("rect", { x: x(m * v.point) - 4, y: cy - 4, width: 8, height: 8, class: "fill-" + e + " ring" }, marks);
+        else el("circle", { cx: x(m * v.point), cy, r: 4.5, class: "fill-" + e + " ring" }, marks);
+        if (r.bold && !D.spend[e].downgraded) { const cs = m * floorOf(e); el("line", { x1: x(cs), x2: x(cs), y1: cy - 5, y2: cy + 5, class: "stroke-ink", "stroke-width": 1.5 }, svg); }
         const hit = el("rect", { x: Math.min(x(m * v.lo250), x(m * v.point)) - 8, y: cy - 6, width: Math.abs(x(m * v.hi250) - x(m * v.lo250)) + 16, height: 12,
-          class: "hit", role: "img", "aria-label": NAME[e] + ", " + where + ": break-even " + cents(m * v.point) + ", unadjusted 95% interval " + cents(m * v.lo250) + " to " + cents(m * v.hi250) }, svg);
+          class: "hit", role: "img", "aria-label": NAME[e] + ", " + where + ": break-even " + cents(m * v.point) + ", unadjusted 95% interval " + cents(m * v.lo250) + " to " + cents(m * v.hi250)
+            + (r.bold && !D.spend[e].downgraded ? ", c* " + cents(m * floorOf(e)) : "") }, svg);
         hoverable(hit, () => ({ head: where + (r.share < 1 ? " · " + pct(r.share, 0) + " of customers" : ""),
-          rows: [{ key: "bg-" + e, value: cents(m * v.point), label: NAME[e] + " · 95% (unadjusted) " + cents(m * v.lo250) + " to " + cents(m * v.hi250) }] }));
+          rows: [{ key: "bg-" + e, value: cents(m * v.point), label: NAME[e] + " · break-even at your " + pct(m, 0) + " margin · 95% (unadjusted) " + cents(m * v.lo250) + " to " + cents(m * v.hi250)
+            + (r.bold && !D.spend[e].downgraded ? " · c* " + cents(m * floorOf(e)) : "") }]
+            .concat(ct[e] && ct.No ? [{ value: count(ct[e].converters) + " vs " + count(ct.No.converters), label: "buyers: mailed " + count(ct[e].converters) + " of " + count(ct[e].customers)
+              + " · not mailed " + count(ct.No.converters) + " of " + count(ct.No.customers) }] : []) }));
         hits.push(hit);
       });
       yy += RH;
     });
     roving(hits);
-    if (focusIdx >= 0 && hits[focusIdx]) { hits[0].setAttribute("tabindex", "-1"); hits[focusIdx].setAttribute("tabindex", "0"); hits[focusIdx].focus(); }
-    table($("tableLevels"), ["Customer group", "Level", "Share", "Men's break-even (unadjusted 95%)", "Women's break-even (unadjusted 95%)"],
+    restoreFocus(hits, fi);
+    table($("tableLevels"), ["Customer group", "Level", "Share", "Men's break-even (unadjusted 95%)", "Women's break-even (unadjusted 95%)", "Buyers: Men's / Women's / not mailed"],
       rows.filter((r) => r.type === "row").map((r) => [r.bold ? "All customers" : r.group, r.bold ? "all" : r.label, pct(r.share, 0)]
-        .concat(E.map((e) => cents(m * r[e].point) + " (" + cents(m * r[e].lo250) + " to " + cents(m * r[e].hi250) + ")"))), [0, 1]);
+        .concat(E.map((e) => cents(m * r[e].point) + " (" + cents(m * r[e].lo250) + " to " + cents(m * r[e].hi250) + ")" + (r.bold && !D.spend[e].downgraded ? "; c* " + cents(m * floorOf(e)) : "")))
+        .concat([["Mens", "Womens", "No"].map((a) => count(r.counts[a].converters) + " of " + count(r.counts[a].customers)).join(" / ")])), [0, 1]);
   }
 
-  // ---------- chart 4: targeted policies ----------
+  // ---------- chart: targeted policies ----------
   function renderPolicies() {
-    const box = $("chartPolicies"), focusIdx = [...box.querySelectorAll(".hit")].indexOf(document.activeElement);
+    const box = $("chartPolicies"), fi = focusIndex(box, ".hit");
     box.textContent = "";
-    const W = Math.max(300, box.clientWidth), narrow = W < 520;
-    const { m, c } = S, RH = 40, M = { t: 24, r: 16, b: 40, l: narrow ? 128 : 190 }, H = M.t + M.b + RH * D.policies.length;
+    const W = chartWidth(box), narrow = W < 520;
+    const { m, k } = S, RH = 40, M = { t: 24, r: 16, b: 40, l: W < 360 ? 104 : narrow ? 128 : 190 }, H = M.t + M.b + RH * D.policies.length;
     let a = 10;
-    D.policies.forEach((p) => ["G_lo250", "G_hi250"].forEach((k) => { a = Math.max(a, Math.abs(policyGain(p, k, m, c))); }));
-    const dx = domain(-a, a, 6), x = lin(dx.d0, dx.d1, M.l, W - M.r);
+    D.policies.forEach((p) => ["G_lo250", "G_hi250"].forEach((key) => { a = Math.max(a, Math.abs(policyGain(p, key, m, k))); }));
+    const dx = domain(-a, a, W < 360 ? 4 : 6), x = lin(dx.d0, dx.d1, M.l, W - M.r);
     const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H }, box);
     dx.ticks.forEach((v) => {
       el("line", { x1: x(v), x2: x(v), y1: M.t, y2: H - M.b, class: Math.abs(v) < 1e-12 ? "axis" : "grid" }, svg);
       text(svg, x(v), H - M.b + 18, usd(v), { class: "tick", "text-anchor": "middle" });
     });
-    text(svg, (M.l + W - M.r) / 2, H - 6, narrow ? "Extra profit per 1,000 customers" : "Extra profit per 1,000 customers vs " + C_TEXT,
-      { class: "axis-title", "text-anchor": "middle" });
+    text(svg, (M.l + W - M.r) / 2, H - 6, narrow ? "Extra profit per 1,000 customers" : "Extra profit per 1,000 customers vs " + C_TEXT, { class: "axis-title", "text-anchor": "middle" });
     const hits = [];
     D.policies.forEach((p, i) => {
-      const cy = M.t + RH * i + RH / 2, g = (k) => policyGain(p, k, m, c);
+      const cy = M.t + RH * i + RH / 2, g = (key) => policyGain(p, key, m, k);
       text(svg, 0, cy - 2, p.name + (narrow ? "" : p.name === "T1" ? ": matched category" : ": data-chosen split"), { class: "row-label", "font-weight": 600 });
       text(svg, 0, cy + 13, "Holm p " + p4(p.holmP) + (p.wins ? " · wins" : narrow ? "" : " · not shown to beat it"), { class: "tick" });
       el("line", { x1: x(g("G_lo250")), x2: x(g("G_hi250")), y1: cy, y2: cy, class: "stroke-neutral", "stroke-width": 2, "stroke-linecap": "round" }, svg);
@@ -602,37 +1164,128 @@ footer p + p { margin-top: 6px; }
       hits.push(hit);
     });
     roving(hits);
-    if (focusIdx >= 0 && hits[focusIdx]) { hits[0].setAttribute("tabindex", "-1"); hits[focusIdx].setAttribute("tabindex", "0"); hits[focusIdx].focus(); }
+    restoreFocus(hits, fi);
     const same = D.policies.every((p) => Math.abs(p.sharePolicy - p.shareC) < 1e-9);
-    $("polHint").textContent = "At a " + pct(m, 0) + " margin. Dots: best estimates; lines: unadjusted 95% intervals." + (same ? " Every policy mails everyone, so the cost per message cancels out of the gain." : "");
+    $("polHint").textContent = "At a " + pct(m, 0) + " margin. Dots: best estimates; lines: unadjusted 95% intervals." + (same ? " Every policy mails everyone, so the cost per contact cancels out of the gain." : "")
+      + " Both are next tests, not recommendations.";
     table($("tablePolicies"), ["Policy", "Who gets which e-mail", "Extra profit per 1,000 (unadjusted 95%)", "Holm p", "Wins?"],
-      D.policies.map((p) => [p.name, p.definition, signed(policyGain(p, "G_point", m, c)) + " (" + usd(policyGain(p, "G_lo250", m, c)) + " to " + usd(policyGain(p, "G_hi250", m, c)) + ")", p4(p.holmP), p.wins ? "yes" : "no"]), [0, 1]);
+      D.policies.map((p) => [p.name, p.definition, signed(policyGain(p, "G_point", m, k)) + " (" + usd(policyGain(p, "G_lo250", m, k)) + " to " + usd(policyGain(p, "G_hi250", m, k)) + ")", p4(p.holmP), p.wins ? "yes" : "no"]), [0, 1]);
   }
 
-  // ---------- inputs ----------
-  const inputs = { m: $("m"), c: $("c"), v: $("v"), base: $("base") };
-  function read() {
-    S.m = +inputs.m.value / 100;
-    S.c = +inputs.c.value / 100;
-    const v = parseFloat(inputs.v.value), n = parseFloat(inputs.base.value);
-    S.V = Number.isFinite(v) && v > 0 ? v : null;
-    S.N = Number.isFinite(n) && n > 0 ? n : null;
-    $("mOut").textContent = inputs.m.value + "%";
-    $("cOut").textContent = cents(S.c);
-    inputs.m.setAttribute("aria-valuetext", inputs.m.value + "%");
-    inputs.c.setAttribute("aria-valuetext", cents(S.c));
+  // ---------- chart: attribution-to-profit bridge ----------
+  function renderBridge() {
+    const { m, k } = S, a = D.attribution, inc = a.incremental, s = D.spend[L];
+    const anyway = a.attributed - inc.point, share = shareOfAttributed(D.relativeLift[L]);
+    const contrib = { point: m * inc.point, lo: m * inc.lo250, hi: m * inc.hi250 };
+    const net = { point: profit(s.point, m, k), lo: profit(s.lo250, m, k), hi: profit(s.hi250, m, k) };
+    $("bridgeHead").textContent = "Incremental share of attributed revenue: " + pct(share.point, 0) + " (unadjusted 95%: " + pct(share.lo, 0) + " to "
+      + pct(share.hi, 0) + ", post hoc); attribution shows about " + (a.attributed / inc.point).toFixed(1) + " times what the e-mail caused.";
+    const steps = [
+      { label: "Attributed revenue", from: 0, to: a.attributed, cls: "fill-muted", ci: null, note: "every purchase by a mailed customer", value: usd(a.attributed) },
+      { label: "Would have been spent anyway", from: inc.point, to: a.attributed, cls: "fill-band2", ci: null, note: "estimated from the not-mailed group", value: usd(-anyway) },
+      { label: "Incremental revenue", from: 0, to: inc.point, cls: "fill-" + L, ci: [inc.lo250, inc.hi250], note: "what the e-mail caused", value: usd(inc.point) },
+      { label: "× " + pct(m, 0) + " margin", from: 0, to: contrib.point, cls: "fill-" + L, ci: [contrib.lo, contrib.hi], note: "contribution", value: usd(contrib.point) },
+      { label: "− cost per contact (" + cents(k) + " each)", from: 0, to: net.point, cls: "fill-" + L, ci: [net.lo, net.hi], note: "net profit (the headline figure)", value: money(net.point) },
+    ];
+    const box = $("chartBridge"); box.textContent = "";
+    const W = chartWidth(box), narrow = W < 520, RH = narrow ? 46 : 34, M = { t: 10, r: 64, b: 34, l: narrow ? 16 : 210 }, H = M.t + M.b + RH * steps.length;
+    let lo = 0, hi = a.attributed;
+    steps.forEach((st) => { if (st.ci) { lo = Math.min(lo, st.ci[0]); hi = Math.max(hi, st.ci[1]); } lo = Math.min(lo, st.to); });
+    const dx = domain(lo, hi, W < 360 ? 3 : 5), x = lin(dx.d0, dx.d1, M.l, W - M.r);
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": steps.map((st) => st.label + " " + st.value).join("; ") }, box);
+    dx.ticks.forEach((v) => {
+      el("line", { x1: x(v), x2: x(v), y1: M.t, y2: H - M.b, class: Math.abs(v) < 1e-9 ? "axis" : "grid" }, svg);
+      text(svg, x(v), H - M.b + 16, usd(v), { class: "tick", "text-anchor": narrow && v === dx.ticks[0] ? "start" : "middle" });
+    });
+    text(svg, (M.l + W - M.r) / 2, H - 4, narrow ? "$ per 1,000 customers mailed" : "$ per 1,000 customers sent the e-mail (2008 US $)", { class: "axis-title", "text-anchor": "middle" });
+    steps.forEach((st, i) => {
+      const ly = M.t + RH * i + RH / 2, cy = narrow ? ly + 8 : ly, x0 = x(Math.min(st.from, st.to)), x1 = x(Math.max(st.from, st.to));
+      text(svg, 0, narrow ? ly - 9 : ly + 4, st.label, { class: "row-label", "font-size": narrow ? 11 : 12.5 });
+      el("rect", { x: x0, y: cy - 8, width: Math.max(1, x1 - x0), height: 16, rx: 3, class: st.cls }, svg);
+      if (st.ci) {
+        el("line", { x1: x(st.ci[0]), x2: x(st.ci[1]), y1: cy, y2: cy, class: "stroke-ink", "stroke-width": 1.5 }, svg);
+        st.ci.forEach((v) => el("line", { x1: x(v), x2: x(v), y1: cy - 5, y2: cy + 5, class: "stroke-ink", "stroke-width": 1.5 }, svg));
+      }
+      const right = Math.max(x1, st.ci ? x(st.ci[1]) : x1) + 6, fits = right + 52 < W;
+      text(svg, fits ? right : Math.min(x0, st.ci ? x(st.ci[0]) : x0) - 6, cy + 4, st.value, { class: "end-label", "text-anchor": fits ? "start" : "end" });
+    });
+    table($("tableBridge"), ["Step", "$ per 1,000", "Unadjusted 95% range", "Meaning"],
+      steps.map((st) => [st.label, st.value, st.ci ? usd(st.ci[0]) + " to " + usd(st.ci[1]) : "", st.note]), [0, 3]);
   }
-  function renderAll() { read(); hideTip(); renderKpis(); renderProfit(); renderLevels(); renderPolicies(); }
-  Object.values(inputs).forEach((n) => n.addEventListener("input", renderAll));
-  $("reset").addEventListener("click", () => { inputs.m.value = 30; inputs.c.value = 0; inputs.v.value = 25; inputs.base.value = 200000; renderAll(); });
+
+  // ---------- inputs, URL state and rendering ----------
+  const inputs = { m: $("m"), c: $("c"), v: $("v"), o: $("o"), base: $("base"), d: $("delta"), g: $("gain") };
+  // hash key -> [input, min, max, step, may be empty ("not set")]; the bounds match the inputs' own min/max/step
+  const HASH = { m: ["m", 5, 60, 1, false], c: ["c", 0, 50, 0.5, false], v: ["v", 1, 1000, 1, true], o: ["o", 0, 1000, 0.1, true],
+    n: ["base", 1000, 1e9, 1, true], d: ["d", 0.1, 1, 0.05, false], g: ["g", 1, 1000, 1, true] };
+  const SPEC = Object.fromEntries(Object.values(HASH).map((h) => [h[0], h]));
+  const DEF = Object.fromEntries(Object.entries(inputs).map(([key, n]) => [key, n.defaultValue]));
+  // an input's value clamped and snapped to its bounds; "" when an optional field is empty or invalid
+  function norm(key, raw) {
+    const [, lo, hi, step, optional] = SPEC[key], s = String(raw != null ? raw : inputs[key].value).trim(), v = parseFloat(s);
+    if (s === "" || !Number.isFinite(v)) return optional ? "" : DEF[key];
+    return String(+(Math.round(Math.min(hi, Math.max(lo, v)) / step) * step).toFixed(4));
+  }
+  function loadHash() {
+    const q = new URLSearchParams(location.hash.slice(1));
+    Object.entries(HASH).forEach(([k, [key]]) => { inputs[key].value = q.has(k) ? norm(key, q.get(k)) : DEF[key]; });
+  }
+  let hashT = 0;
+  function saveHash() {
+    clearTimeout(hashT);
+    try { history.replaceState(null, "", location.href.split("#")[0] + "#" + hashString()); } catch (err) { /* some file:// contexts refuse */ }
+  }
+  function read() {
+    const val = (key) => { const s = norm(key); return s === "" ? null : +s; };
+    S.m = val("m") / 100;
+    S.c = val("c") / 100;
+    S.V = val("v"); S.N = val("base"); S.o = val("o");
+    S.delta = val("d");
+    S.G = val("g") || 0;
+    S.k = costPerContact(S.c, S.o, S.V);
+    S.oc = S.k - S.c;
+    $("mOut").textContent = norm("m") + "%";
+    $("cOut").textContent = cents(S.c);
+    inputs.m.setAttribute("aria-valuetext", norm("m") + "%");
+    inputs.c.setAttribute("aria-valuetext", cents(S.c));
+    inputs.d.setAttribute("aria-valuetext", usd(S.delta, 2));
+  }
+  function renderAll() {
+    read(); pinned = null; hideTip();
+    renderMeter(); renderSummary(); renderKpis(); renderFunnel(); renderProfit(); renderGrid(); renderLearning(); renderLevels(); renderPolicies(); renderBridge();
+  }
+  let liveT = 0;
+  function update(announce) {
+    renderAll();
+    clearTimeout(hashT); hashT = setTimeout(saveHash, 250);  // browsers throttle history updates; the copy buttons build the link themselves
+    clearTimeout(liveT);
+    if (announce) liveT = setTimeout(() => { $("live").textContent = summaryLines().slice(0, 2).join(" "); }, 700);
+  }
+  Object.entries(inputs).forEach(([key, n]) => {
+    n.addEventListener("input", () => update(false));
+    n.addEventListener("change", () => { if (n.type === "number" && n.value !== norm(key)) n.value = norm(key); update(true); });
+  });
+  $("reset").addEventListener("click", () => {
+    Object.entries(inputs).forEach(([key, n]) => { n.value = DEF[key]; });
+    clearTimeout(hashT);
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (err) { /* ignore */ }
+    renderAll(); $("live").textContent = summaryLines().slice(0, 2).join(" ");
+  });
+  // keep focused marks out from under the sticky inputs bar
+  const pad = () => { const bar = $("controls"); document.documentElement.style.scrollPaddingTop = (getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + 8 : 0) + "px"; };
   let pending = 0, lastW = innerWidth;
-  addEventListener("resize", () => {  // width changes only: a mobile address bar hiding must not rebuild the charts
+  addEventListener("resize", () => {
     if (innerWidth === lastW) return;
     lastW = innerWidth;
     cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(renderAll);
+    pending = requestAnimationFrame(() => { pad(); renderAll(); drawStrip(); });
   });
+  addEventListener("hashchange", () => { loadHash(); renderAll(); });
+  loadHash();
   renderAll();
+  drawStrip();
+  pad();
 })();
 </script>
 <noscript><p style="max-width:1120px;margin:0 auto;padding:0 20px">This dashboard needs JavaScript. The same numbers are in MEMO.md and campaign_breakeven.xlsx.</p></noscript>
