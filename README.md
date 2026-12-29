@@ -4,13 +4,15 @@
 - **Answer:** send the Men's e-mail to everyone, keeping a random un-mailed holdout to keep measuring it. Over two weeks it adds $0.77 of spend per customer (95% interval $0.49 to $1.06) on top of the $0.65 spent without it: about $231 of extra profit per 1,000 customers at an assumed 30% margin and $0 per message. A paid channel with the same lift would break even at 23.1¢ per message, but profit is proven only below 13.5¢ (after correcting for testing two e-mails). Targeting by customer group was not shown to beat a blanket send.
 - **Why trust it:** a randomised test of 64,000 customers, analysed under a plan committed to git before any outcome was compared between groups; rerunning the scripts on the public file rebuilds every number (`outputs/results.json` unchanged).
 
+**Live dashboard:** [paarth01.github.io/campaign-incrementality/dashboard.html](https://paarth01.github.io/campaign-incrementality/dashboard.html). Set your own margin and cost per message and watch the verdict change.
+
 > **Data:** Kevin Hillstrom's MineThatData E-Mail Analytics challenge (2008): 64,000 customers of a US retailer who bought in the previous 12 months, randomly sent a men's e-mail, a women's e-mail or nothing, with spend tracked for two weeks. **This is not Indian data.** The method (break-even cost per message, the holdout-sizing formula, the decision rules) carries over; the dollar figures, holdout size and group rankings do not.
 
 ## Start here
 | File | What it is |
 |---|---|
 | [`MEMO.md`](MEMO.md) | One page for the CRM lead: verdict, profit, holdout, break-even table, attributed vs incremental revenue |
-| [`dashboard.html`](dashboard.html) | Interactive version for the browser: set margin, cost per message, opt-out loss and customer base; profit, break-even, the send verdict and the holdout (or the test to run first) update live |
+| [`dashboard.html`](dashboard.html) ([live](https://paarth01.github.io/campaign-incrementality/dashboard.html)) | Interactive version for the browser: set margin, cost per message, opt-out loss and customer base; profit, break-even, the send verdict and the holdout (or the test to run first) update live |
 | [`campaign_breakeven.xlsx`](campaign_breakeven.xlsx) | Enter your own margin and cost per message; break-even, profit, opt-out break-even and the send verdict (PASS = profit proven) update live |
 | [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md) | The pre-registered plan: metrics, tests, decision rules, customer groups, power, limitations |
 | [`outputs/report.md`](outputs/report.md) | Short results summary written by the analysis script |
