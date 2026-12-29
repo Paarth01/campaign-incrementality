@@ -1,0 +1,71 @@
+"""Writes the data block of dashboard.html from outputs/results.json.
+
+Usage:  python 04_dashboard.py
+dashboard.html is both the template and the output: only the JSON inside its
+<script id="data"> tag changes. The page recomputes everything else in the browser.
+"""
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+R = json.loads((HERE / "outputs" / "results.json").read_text(encoding="utf-8"))
+E = ["Mens", "Womens"]
+GROUPS = {"a_customer_type": "Customer type", "b_category": "Category bought before",
+          "c_channel": "Purchase channel", "d_recency": "Months since last purchase",
+          "e_history": "Past-year spend"}
+LEVELS = {"new": "New customers", "existing": "Existing customers", "mens_only": "Bought men's only",
+          "womens_only": "Bought women's only", "both": "Bought both", "Web": "Web buyers",
+          "Phone": "Phone buyers", "Multichannel": "Multichannel buyers", "1-3": "1–3 months ago",
+          "4-6": "4–6 months ago", "7-12": "7–12 months ago", "<100": "Under $100",
+          "100-350": "$100–350", "350+": "$350 and over"}
+NAME = {"Mens": "Men's", "Womens": "Women's", "none": "no"}
+
+
+def interval(d, keys=("point", "lo250", "hi250")):
+    return {k: d[k] for k in keys}
+
+
+t2 = R["T2"]
+t2_def = ("No targeting found: the chosen policy equals C" if t2["no_targeting_found"] else
+          "Past-year spend: " + "; ".join(f"{LEVELS[l].lower()} get {NAME[e]}" for l, e in t2["policy"].items())
+          + " (chosen on half the data, tested on the other half)")
+data = {
+    "verdict": R["decision"]["verdict"],
+    "lead": R["lead_email"],
+    "comparatorSends": R["comparator_sends_L"],
+    "planCommit": R["plan_commit"],
+    "customers": R["n"],
+    "spend": {e: {**interval(R["spend"][e], ("point", "lo125", "lo250", "hi250")),
+                  "downgraded": R["rule1"][e]["downgraded_by_cap"], "holmP": R["rule1"][e]["holm_p"],
+                  "pAtFloor": R["rule1"][e]["p"] <= 2 / 10_000 + 1e-12} for e in E},  # p is a bound at the floor
+    "noEmailMean": next(t["total_spend"] / t["customers"] for t in R["totals_by_arm"] if t["segment"] == "No E-Mail"),
+    "rule4": {"tested": R["rule4"]["tested"], "p": R["rule4"].get("p"), "significant": R["rule4"].get("significant", False)},
+    "levels": [{"group": GROUPS[g], "level": LEVELS[l], "share": v["share_of_customers"],
+                **{e: interval(v[e]) for e in E}}
+               for g in GROUPS for l, v in R["level_effects"][g].items()],
+    "policies": [{"name": t, "definition": d,
+                  "G": interval(R[t]["raw"], ("G_point", "G_lo250", "G_hi250")) if "G_point" in R[t]["raw"]
+                  else {"G_point": 0.0, "G_lo250": 0.0, "G_hi250": 0.0},
+                  "sharePolicy": R[t]["raw"].get("share_contacted_policy", 1.0 if R["comparator_sends_L"] else 0.0),
+                  "shareC": R[t]["raw"].get("share_contacted_C", 1.0 if R["comparator_sends_L"] else 0.0),
+                  "holmP": R[t]["raw"]["holm_p"], "wins": R[t]["wins"]}
+                 for t, d in [("T1", "Each customer gets the e-mail for the category they bought before; "
+                                     "\"both\" buyers get " + NAME[R["lead_email"]]), ("T2", t2_def)]],
+    "heterogeneity": {"tests": len(R["heterogeneity"]),
+                      "minAdjusted": min(h["bh_adjusted"] for h in R["heterogeneity"]),
+                      "anySignificant": any(h["bh_significant"] for h in R["heterogeneity"])},
+    "holdout": {k: R["holdout"][k] for k in ("n", "sd_pooled", "d", "weeks")},
+    "attribution": {"attributed": R["attributed_vs_incremental"]["attributed_per_1000"],
+                    "incremental": R["attributed_vs_incremental"]["incremental_per_1000"]},
+}
+assert len(data["levels"]) == 14
+
+page = HERE / "dashboard.html"
+html = page.read_text(encoding="utf-8")
+block = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+html, k = re.subn(r'(<script id="data" type="application/json">).*?(</script>)',
+                  lambda m: m.group(1) + block + m.group(2), html, flags=re.S)
+assert k == 1, "data block not found in dashboard.html"
+page.write_text(html, encoding="utf-8")
+print("wrote the data block of dashboard.html")

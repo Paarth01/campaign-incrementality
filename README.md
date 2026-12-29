@@ -10,13 +10,15 @@
 | File | What it is |
 |---|---|
 | [`MEMO.md`](MEMO.md) | One page for the CRM lead: verdict, profit, holdout, break-even table, attributed vs incremental revenue |
+| [`dashboard.html`](dashboard.html) | Interactive version for the browser: set margin, cost per message, opt-out loss and customer base; profit, break-even, the send verdict and the holdout (or the test to run first) update live |
 | [`campaign_breakeven.xlsx`](campaign_breakeven.xlsx) | Enter your own margin and cost per message; break-even, profit, opt-out break-even and the send verdict (PASS = profit proven) update live |
 | [`ANALYSIS_PLAN.md`](ANALYSIS_PLAN.md) | The pre-registered plan: metrics, tests, decision rules, customer groups, power, limitations |
 | [`outputs/report.md`](outputs/report.md) | Short results summary written by the analysis script |
-| [`outputs/results.json`](outputs/results.json) | Every estimate, interval and verdict from `02_effects.py`; the workbook is built from it and the memo quotes it |
+| [`outputs/results.json`](outputs/results.json) | Every estimate, interval and verdict from `02_effects.py`; the workbook and dashboard are built from it and the memo quotes it |
 | `01_checks.py` | Data-quality and randomisation checks, with no outcome comparisons |
-| `02_effects.py` | All estimates and decisions, in the plan's order. If the workbook or memo disagrees with it, the script wins |
+| `02_effects.py` | All estimates and decisions, in the plan's order. If the workbook, dashboard or memo disagrees with it, the script wins |
 | `03_workbook.py` | Builds the workbook from `outputs/results.json` |
+| `04_dashboard.py` | Copies `outputs/results.json` into the dashboard's data block |
 
 ## Checking the pre-registration
 ```
@@ -59,10 +61,12 @@ sha256sum data/raw/hillstrom.csv
 python 01_checks.py data/raw/hillstrom.csv
 python 02_effects.py data/raw/hillstrom.csv
 python 03_workbook.py
+python 04_dashboard.py
 ```
 - `01_checks.py` ends with "All checks passed."
 - `02_effects.py` takes from about 30 seconds to a few minutes (10,000 bootstrap resamples) and rewrites `outputs/`. With the pinned packages, `git status` shows `outputs/` unchanged; NumPy does not promise identical random streams across versions.
 - `03_workbook.py` rewrites `campaign_breakeven.xlsx` with the same content in every cell. Git will still show it as modified, because the committed copy was saved in Excel with computed values; `git checkout campaign_breakeven.xlsx` restores it.
+- `04_dashboard.py` rewrites only the data block inside `dashboard.html`; the page needs no server or internet connection.
 - `02_effects.py` imports `statsmodels.formula.api` because `import statsmodels.api` fails with pandas 3.0.2; keep it that way if you edit the script.
 - The workbook was built and tested in Excel and uses only basic functions.
 
