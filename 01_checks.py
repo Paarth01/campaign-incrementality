@@ -1,15 +1,19 @@
 """Pre-outcome checks on the Hillstrom e-mail experiment: data quality and randomisation.
 
-Usage:  python -I 01_checks.py data/raw/hillstrom.csv
+Usage:  python 01_checks.py data/raw/hillstrom.csv
+Exits with status 1 if any check fails.
 Deliberately does NOT compare outcomes between arms: run this before the analysis plan is locked.
 """
 import hashlib
 import math
 import sys
+from pathlib import Path
 
 import pandas as pd
 
 EXPECTED_SHA256 = "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece"  # stated in ANALYSIS_PLAN.md
+if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
+    sys.exit(__doc__ + "\nThe data file is missing: see README.md, step 1.")
 if hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() != EXPECTED_SHA256:
     sys.exit("Input file differs from the one ANALYSIS_PLAN.md was locked against (SHA-256 mismatch).")
 
@@ -74,3 +78,4 @@ for arm in ARMS[1:]:
 check(worst < 0.1, f"covariates balanced across arms (worst |SMD| = {worst:.3f}; threshold 0.1)")
 
 print("\nAll checks passed." if not problems else f"\n{len(problems)} check(s) failed: {problems}")
+sys.exit(1 if problems else 0)

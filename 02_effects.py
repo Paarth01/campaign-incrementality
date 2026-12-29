@@ -1,6 +1,6 @@
 """Estimates and decisions for the Hillstrom e-mail experiment, exactly as set out in ANALYSIS_PLAN.md.
 
-Usage:  python -I 02_effects.py data/raw/hillstrom.csv
+Usage:  python 02_effects.py data/raw/hillstrom.csv
 Writes outputs/results.json (every number, for the workbook) and outputs/report.md (readable summary).
 Section numbers in comments refer to ANALYSIS_PLAN.md.
 """
@@ -16,6 +16,8 @@ import statsmodels.formula.api as smf  # not statsmodels.api: it fails to import
 from scipy import stats
 
 EXPECTED_SHA256 = "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece"
+if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
+    sys.exit(__doc__ + "\nThe data file is missing: see README.md, step 1.")
 if hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() != EXPECTED_SHA256:
     sys.exit("Input file differs from the one ANALYSIS_PLAN.md was locked against (SHA-256 mismatch).")
 
@@ -443,7 +445,7 @@ def clean(o):
     return o
 
 
-(out / "results.json").write_text(json.dumps(clean(res), indent=1), encoding="utf-8")
+(out / "results.json").write_text(json.dumps(clean(res), indent=1), encoding="utf-8", newline="\n")  # same bytes on every OS
 
 f = lambda x: f"{x:+.3f}"  # noqa: E731
 lines = [
@@ -451,7 +453,8 @@ lines = [
     f"**Verdict:** {verdict}", "",
     "| E-mail | Δ spend / customer | 95% CI | Holm p | Capped Holm p | Passes rule 1 |", "|---|---|---|---|---|---|",
     *[f"| {e} | ${res['spend'][e]['point']:.3f} | ${res['spend'][e]['lo250']:.3f} to ${res['spend'][e]['hi250']:.3f} | "
-      f"{adj_raw[e]:.4f} | {adj_cap[e]:.4f} | {passes[e]} |" for e in EMAILS],
+      + ("≤ " if p_raw[e] <= 2 / B else "") + f"{adj_raw[e]:.4f} | " + ("≤ " if p_cap[e] <= 2 / B else "")  # at the 2/B floor, p is a bound
+      + f"{adj_cap[e]:.4f} | {passes[e]} |" for e in EMAILS],
     "", f"Lead e-mail L = {L}; comparator sends L to everyone: {C_sends}. Rule 4 tested: {rule4.get('tested')}"
     + (f" (p = {rule4['p']:.4f}; Welch check p = {rule4['welch']['p_two']:.4f}, disagrees: {rule4['welch_disagrees']})"
        if rule4.get("tested") else ""), "",
@@ -461,10 +464,25 @@ lines = [
     f"T2 ({t2['chosen_group']}, policy {t2['policy']}) gain: {f(t2['raw']['gain_point'])} (Holm p {t2['raw']['holm_p']:.4f}); wins: {t2['wins']}",
     "", "Heterogeneity screen (BH q = 0.10): " + (", ".join(f"{r['comparison']} × {r['group']} (adj {r['bh_adjusted']:.3f})"
                                                        for r in het if r["bh_significant"]) or "nothing significant"),
-    "", (f"Holdout: about {math.ceil(n_hold / 100) * 100:,} customers for 8 weeks "  # rounded up: N >= 4n is a floor
-         f"(d = ${D_FREE}; needs a base of at least {math.ceil(4 * n_hold / 100) * 100:,})" if verdict != "do not send" else
+    "", (f"Holdout: about {math.ceil(n_hold / 100) * 100:,} customers un-mailed for 8 weeks if far more are mailed "
+         f"(d = ${D_FREE}, 80% power, one-sided 2.5%, sized on this file's 2-week spend SD); with n_c mailed, hold out "
+         f"n × n_c ÷ (n_c − n), n = {n_hold:,.0f}; below about {math.ceil(4 * n_hold / 100) * 100:,} customers in total, "  # N >= 4n is a floor
+         "80% power is out of reach" if verdict != "do not send" else
          f"Follow-up test: about {math.ceil(res['holdout']['followup_n_per_arm'] / 100) * 100:,} customers per arm (δ = ${D_FREE})"),
 ]
-(out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+sec, arm_tot = res["secondary"], {t["segment"]: t for t in res["totals_by_arm"]}
+ci = lambda d: f"{100 * d['diff']:+.2f} pts ({100 * d['lo']:+.2f} to {100 * d['hi']:+.2f})"  # noqa: E731
+lines += [
+    "", "## Secondary and descriptive (no decision rests on these; ANALYSIS_PLAN.md sections 3-4)", "",
+    "| Comparison | Visit rate difference (95%, Newcombe) | Conversion difference (95%, Newcombe) |", "|---|---|---|",
+    *[f"| {comp} | {ci(sec['visit'][comp])} | {ci(sec['conversion'][comp])} |" for comp, _, _ in COMPARISONS], "",
+    *[f"- Relative lift in spend, {e}: {100 * res['relative_lift'][e]['point']:+.0f}% "
+      f"(95% {100 * res['relative_lift'][e]['lo250']:+.0f}% to {100 * res['relative_lift'][e]['hi250']:+.0f}%)" for e in EMAILS],
+    *[f"- Welch check of rule 1, {e}: Holm p {res['rule1'][e]['welch_holm_p']:.2g}; disagrees with the bootstrap: "
+      f"{res['rule1'][e]['welch_disagrees']}" for e in EMAILS],
+    "- Spend per converting customer (conditions on conversion, so not causal): "
+    + "; ".join(f"{a} ${arm_tot[a]['total_spend'] / arm_tot[a]['converters']:.2f}" for a in ARMS),
+]
+(out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252, which has no "Δ"
 print("\n".join(lines))

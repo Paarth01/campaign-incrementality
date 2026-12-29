@@ -4,7 +4,7 @@
 
 | E-mail | Δ spend / customer | 95% CI | Holm p | Capped Holm p | Passes rule 1 |
 |---|---|---|---|---|---|
-| Mens | $0.770 | $0.490 to $1.062 | 0.0004 | 0.0004 | True |
+| Mens | $0.770 | $0.490 to $1.062 | ≤ 0.0004 | ≤ 0.0004 | True |
 | Womens | $0.424 | $0.176 to $0.684 | 0.0008 | 0.0006 | True |
 
 Lead e-mail L = Mens; comparator sends L to everyone: True. Rule 4 tested: True (p = 0.0308; Welch check p = 0.0305, disagrees: False)
@@ -16,4 +16,18 @@ T2 (e_history, policy {'<100': 'Womens', '100-350': 'Mens', '350+': 'Mens'}) gai
 
 Heterogeneity screen (BH q = 0.10): nothing significant
 
-Holdout: about 28,400 customers for 8 weeks (d = $0.25; needs a base of at least 113,500)
+Holdout: about 28,400 customers un-mailed for 8 weeks if far more are mailed (d = $0.25, 80% power, one-sided 2.5%, sized on this file's 2-week spend SD); with n_c mailed, hold out n × n_c ÷ (n_c − n), n = 28,361; below about 113,500 customers in total, 80% power is out of reach
+
+## Secondary and descriptive (no decision rests on these; ANALYSIS_PLAN.md sections 3-4)
+
+| Comparison | Visit rate difference (95%, Newcombe) | Conversion difference (95%, Newcombe) |
+|---|---|---|
+| Mens vs No | +7.66 pts (+7.00 to +8.32) | +0.68 pts (+0.50 to +0.86) |
+| Womens vs No | +4.52 pts (+3.89 to +5.16) | +0.31 pts (+0.15 to +0.47) |
+| Mens vs Womens | +3.14 pts (+2.43 to +3.84) | +0.37 pts (+0.17 to +0.57) |
+
+- Relative lift in spend, Mens: +118% (95% +64% to +195%)
+- Relative lift in spend, Womens: +65% (95% +23% to +126%)
+- Welch check of rule 1, Mens: Holm p 2.3e-07; disagrees with the bootstrap: False
+- Welch check of rule 1, Womens: Holm p 0.0011; disagrees with the bootstrap: False
+- Spend per converting customer (conditions on conversion, so not causal): No E-Mail $114.00; Mens E-Mail $113.53; Womens E-Mail $121.89
