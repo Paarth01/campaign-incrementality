@@ -47,7 +47,7 @@ Clone the repository and run every command below from its folder (`cd campaign-i
 python -m pip install -r requirements.txt
 ```
 
-**1. Download the data.** It has no stated licence, so it is not redistributed here (`data/` is git-ignored). The source serves it over http (https may fail with a certificate error); the SHA-256 check in step 2, which both analysis scripts enforce, is what proves the file is right. Expected size: 3,964,977 bytes.
+**1. Download the data.** It has no stated licence, so it is not redistributed here (`data/` is git-ignored). The source serves it over http (https may fail with a certificate error); the SHA-256 check in step 2, which both analysis scripts enforce, is what proves the file is right. Expected size: 3,964,977 bytes. If the source is down, use the Internet Archive's copy in either command below; it is the same file (same SHA-256, checked on 29 Dec 2026): `https://web.archive.org/web/20260512130028id_/http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv`
 
 PowerShell:
 ```powershell
@@ -103,3 +103,6 @@ node checks/dashboard_logic.js
 - Spend appears to be cut off at $499 (12 orders).
 - Stage B, set out in the plan (the same break-even logic, plus uplift models, on X5 RetailHero's randomised SMS campaign), is not in this repository.
 - Full list: [`ANALYSIS_PLAN.md`](https://github.com/Paarth01/campaign-incrementality/blob/main/ANALYSIS_PLAN.md), section 9.
+
+## Licence
+Code and documents in this repository are under the MIT licence ([`LICENSE`](LICENSE)). It does not cover the Hillstrom data, which is not redistributed here; `outputs/` and the workbook contain aggregates derived from it (data: Kevin Hillstrom, MineThatData).
