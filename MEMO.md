@@ -1,6 +1,6 @@
 # Memo: send the Men's e-mail to everyone, and keep a holdout
 
-**To:** CRM lead · **Date:** 29 Dec 2026 · **Basis:** a randomised 2008 e-mail test of 64,000 customers at a US retailer (Hillstrom): it shows the method, not your app's numbers. Plan locked in git (`6b9a211`) before any group was compared (the data is public, so this fixes my choices only). Effects are per customer sent the e-mail, opened or not; 95% bootstrap intervals, not corrected for multiple tests unless stated.
+**To:** CRM lead · **Date:** 29 Dec 2026 · **Basis:** a randomised 2008 e-mail test of 64,000 customers at a US retailer (Hillstrom): it shows the method, not your app's numbers. Plan locked in git (`6b9a211`) before any outcome was compared between groups (the data is public, so this fixes my choices only). Effects are per customer sent the e-mail, opened or not; 95% bootstrap intervals, not corrected for multiple tests unless stated.
 
 1. **Verdict: send the Men's e-mail to everyone**, except a holdout.
 2. **Extra profit: about $231 per 1,000 customers per send** (95% interval $147 to $319), from extra spend over 2 weeks, at an assumed 30% margin and $0 per message.
