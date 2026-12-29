@@ -235,9 +235,16 @@ put(S, 6, 1, "Lead e-mail L")
 put(S, 6, 2, "=" + P["Lead e-mail L"])
 hold = R["holdout"]
 if hold["applies"]:
-    hold_text = (f"Every send keeps a holdout: about {math.ceil(hold['n'] / 100) * 100:,} customers not e-mailed, for "
-                 f"{hold['weeks']} weeks, which needs a base of at least {math.ceil(hold['N_needed'] / 100) * 100:,} "
-                 f"customers (80% power to detect ${hold['d']:.2f} per customer).")
+    # Plan section 6: n assumes far more are mailed; with n_c mailed, hold out n*n_c/(n_c - n). For a total base N,
+    # n_c is the larger root of n_c^2 - N*n_c + N*n = 0, which needs N >= 4n.
+    n_h, base = hold["n"], 200_000
+    held = base - (base + math.sqrt(base * base - 4 * base * n_h)) / 2
+    n_r = math.ceil(n_h / 100) * 100
+    hold_text = (f"Every send keeps a holdout: about {n_r:,} customers not e-mailed for {hold['weeks']} weeks if far more "
+                 f"are mailed (80% power to detect ${hold['d']:.2f} per customer, one-sided 2.5%). With n_c mailed, hold "
+                 f"out {n_r:,} × n_c ÷ (n_c − {n_r:,}), e.g. about {round(held, -2):,.0f} of {base:,} in total "
+                 f"({round(base - held, -2):,.0f} mailed). Below about "
+                 f"{math.ceil(hold['N_needed'] / 100) * 100:,} customers in total, 80% power is out of reach.")
 else:
     hold_text = (f"Do not send keeps no holdout. A follow-up test needs about "
                  f"{math.ceil(hold['followup_n_per_arm'] / 100) * 100:,} customers per arm (δ = ${hold['d']:.2f}).")
