@@ -4,3 +4,6 @@ data/
 .~lock.*#
 .DS_Store
 __pycache__/
+
+# Impeccable decision-page scratch state (the design record is DESIGN.md and .impeccable/design.json)
+.impeccable/questions/

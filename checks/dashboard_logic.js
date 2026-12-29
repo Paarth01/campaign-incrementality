@@ -7,11 +7,11 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "dashboard.html"), "utf8");
 const R = JSON.parse(fs.readFileSync(path.join(root, "outputs", "results.json"), "utf8"));
 const dataTxt = html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1];
-const main = html.match(/<script>\r?\n([\s\S]*?)<\/script>/)[1];
+const main = html.match(/<script id="data" type="application\/json">[\s\S]*?<\/script>\s*<script>\r?\n([\s\S]*?)<\/script>/)[1];  // the main script follows the data block
 const cut = (a, b) => main.slice(main.indexOf(a), main.indexOf(b));
 const F = new Function("dataTxt", "const D = JSON.parse(dataTxt);\n" + cut('const E = ["Mens"', "const NS =")
   + cut("const MINUS", "const $ =") + cut("const other", "const S =") + cut("// ---------- formatting", "// ---------- small DOM")
-  + "\nreturn { D, usd, profit, rule1, rStar, holdoutSize, holdout, testPerArm, policyGain, costPerContact, shareOfAttributed };")(dataTxt);
+  + "\nreturn { D, usd, profit, rule1, stateOf, rStar, holdoutSize, holdout, testPerArm, policyGain, costPerContact, shareOfAttributed, vsCost };")(dataTxt);
 
 let n = 0, bad = 0;
 const ok = (cond, msg) => { n++; if (!cond) { bad++; console.log("FAIL", msg); } };
@@ -26,6 +26,7 @@ E.forEach((e) => Object.entries(R.grid[e]).filter(([m]) => /^\d/.test(m)).forEac
   row.cells.forEach((c) => {
     ok(F.rule1(e, m, c.cost).pass === c.passes, `rule 1 ${e} m=${mk} c=${c.cost}`);
     ok(close(F.profit(R.spend[e].point, m, c.cost), c.profit_per_1000), `profit ${e} m=${mk} c=${c.cost}`);
+    ok(F.stateOf(e, m, c.cost) === (c.passes ? "proven" : c.profit_per_1000 > 0 ? "unproven" : "loss"), `state ${e} m=${mk} c=${c.cost}`);
   });
   ok(close(F.rule1(e, m, 0).cstar, row.c_star), `c* ${e} m=${mk}`);
   ok(close(F.rule1(e, m, 0).be, row.point_breakeven), `break-even ${e} m=${mk}`);
@@ -57,6 +58,10 @@ ok(Math.abs(F.holdout(200000, F.holdoutSize(0.3, k4).n).held - 17500) < 100, "ho
 const sh = F.shareOfAttributed(F.D.relativeLift.Mens), A = F.D.attribution;
 ok(Math.abs(sh.point - A.incremental.point / A.attributed) < 1e-3, "share point = incremental / attributed");
 ok(sh.lo > A.incremental.lo250 / A.attributed && sh.hi < A.incremental.hi250 / A.attributed, "share interval narrower than the fixed-denominator one");
+const rl = F.D.relativeLift.Mens;
+ok(close(sh.lo, rl.lo250 / (1 + rl.lo250)) && close(sh.hi, rl.hi250 / (1 + rl.hi250)) && sh.lo <= sh.point && sh.point <= sh.hi, "share = lift / (1 + lift) at each end");
+// the descriptive status against a cost: clears, straddles or below (it never decides)
+ok(F.vsCost(0.2, 0.3, 0.1) === "clears" && F.vsCost(0.01, 0.05, 0.1) === "below" && F.vsCost(0.05, 0.2, 0.1) === "straddles", "descriptive status vs cost");
 // no "-$0" at any slider position
 let negZero = 0;
 for (let mi = 5; mi <= 60; mi++) for (let ci = 0; ci <= 100; ci++) E.forEach((e) => ["point", "lo250", "hi250"].forEach((k) => {

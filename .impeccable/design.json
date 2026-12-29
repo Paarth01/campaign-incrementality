@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T00:00:00Z",
+  "title": "Design System: Campaign incrementality",
+  "extensions": {
+    "colorMeta": {
+      "graphite": { "role": "primary", "displayName": "Graphite Ink", "canonical": "#16181b", "tonalRamp": ["oklch(15% 0.008 260)", "oklch(25% 0.01 260)", "oklch(35% 0.012 260)", "oklch(45% 0.014 260)", "oklch(58% 0.014 260)", "oklch(70% 0.012 260)", "oklch(83% 0.008 260)", "oklch(95% 0.004 260)"] },
+      "series-mens": { "role": "secondary", "displayName": "Men's Series Blue", "canonical": "#257de0", "tonalRamp": ["oklch(25% 0.08 255)", "oklch(35% 0.11 255)", "oklch(45% 0.14 255)", "oklch(58% 0.16 255)", "oklch(68% 0.13 255)", "oklch(78% 0.09 255)", "oklch(87% 0.05 255)", "oklch(95% 0.02 255)"] },
+      "series-womens": { "role": "secondary", "displayName": "Women's Series Orange", "canonical": "#e0601c", "tonalRamp": ["oklch(25% 0.07 45)", "oklch(35% 0.1 45)", "oklch(48% 0.14 45)", "oklch(63% 0.17 45)", "oklch(72% 0.13 45)", "oklch(80% 0.09 45)", "oklch(88% 0.05 45)", "oklch(95% 0.02 45)"] },
+      "series-neutral": { "role": "secondary", "displayName": "No-email Grey", "canonical": "#646b76" },
+      "status-good": { "role": "tertiary", "displayName": "Proven Green", "canonical": "#167a3a" },
+      "status-warn": { "role": "tertiary", "displayName": "Caution Amber", "canonical": "#975a06" },
+      "status-bad": { "role": "tertiary", "displayName": "Loss Red", "canonical": "#c0352b" },
+      "focus-blue": { "role": "tertiary", "displayName": "Focus Blue", "canonical": "#1d6fd8" },
+      "drafting-white": { "role": "neutral", "displayName": "Drafting White", "canonical": "#eef1f5", "tonalRamp": ["oklch(15% 0.008 255)", "oklch(27% 0.01 255)", "oklch(40% 0.01 255)", "oklch(53% 0.01 255)", "oklch(66% 0.01 255)", "oklch(79% 0.008 255)", "oklch(90% 0.006 255)", "oklch(95.5% 0.005 255)"] },
+      "sheet": { "role": "neutral", "displayName": "Sheet White", "canonical": "#ffffff" },
+      "index-grey": { "role": "neutral", "displayName": "Index Grey", "canonical": "#e9edf2" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#dcdfe4" },
+      "hairline-2": { "role": "neutral", "displayName": "Hairline 2", "canonical": "#c4c9d0" },
+      "field-stroke": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#858b95" },
+      "hatch-unproven": { "role": "neutral", "displayName": "Hatch Light (not proven)", "canonical": "#c4c9d0" },
+      "hatch-loss": { "role": "neutral", "displayName": "Hatch Dark (loss)", "canonical": "#8f959e" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "The one page question per section." },
+      "title": { "displayName": "Title", "purpose": "Section headings and the verdict sentence (max 62ch)." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Panel titles." },
+      "figure": { "displayName": "Figure", "purpose": "The four headline figures in the figure strip only." },
+      "body": { "displayName": "Body", "purpose": "Running text, prose capped at 70-80ch; tabular numerals." },
+      "body-dense": { "displayName": "Body dense", "purpose": "Controls, tables, notes." },
+      "label": { "displayName": "Label", "purpose": "Field labels, legends, table headers; 11px is the floor." },
+      "measurement": { "displayName": "Measurement", "purpose": "Dimension labels in SVG, haloed with a 3px sheet stroke." },
+      "title-block-label": { "displayName": "Title-block label", "purpose": "Mono uppercase keys in the title block and verdict check codes only." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 1px 2px rgba(16,18,22,0.06), 0 8px 24px rgba(16,18,22,0.12)", "purpose": "Overlays only (menus, popovers, tooltips, palette, drawer, toasts, off-canvas sidebar). Dark: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.5)." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All state transitions and overlay entrances." },
+      { "name": "dur", "value": "180ms", "purpose": "Default duration for hover, overlay pop, drawer slide, toast rise." },
+      { "name": "draw", "value": "700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms", "purpose": "Dimension lines stroke on, first render only." },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "prefers-reduced-motion collapses every animation and transition." }
+    ],
+    "breakpoints": [
+      { "name": "narrow-phone", "value": "400px" },
+      { "name": "touch", "value": "760px" },
+      { "name": "drawer-nav", "value": "1024px" },
+      { "name": "compact", "value": "1180px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default ruled button for secondary actions.",
+      "html": "<button class=\"ds-btn\">Copy summary</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font: 500 13px/1 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; color: var(--ink, #16181b); background: var(--sheet, #fff); border: 1px solid var(--rule-2, #c4c9d0); border-radius: 2px; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), border-color 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { background: var(--hover, #f1f2f4); border-color: var(--field, #858b95); } .ds-btn:active { background: var(--press, #e6e8eb); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #1d6fd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Graphite-filled; one per action row.",
+      "html": "<button class=\"ds-btn-primary\">Copy link to this view</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font: 500 13px/1 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; color: var(--on-ink, #fff); background: var(--ink, #16181b); border: 1px solid var(--ink, #16181b); border-radius: 2px; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: color-mix(in srgb, var(--ink, #16181b) 86%, var(--sheet, #fff)); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #1d6fd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Number Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Assumption input with label row, unit outside the box and message line.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-top\">Value lost per opt-out (V)</span><span class=\"ds-unit\"><span>$</span><input class=\"ds-input\" type=\"number\" value=\"25\"></span><span class=\"ds-msg\">$1 to $1,000</span></label>",
+      "css": ".ds-field { display: grid; gap: 4px; font: 12px/1.5 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; color: var(--ink-2, #4b5260); width: 180px; } .ds-unit { display: flex; align-items: center; gap: 6px; font-size: 13px; } .ds-input { height: 32px; width: 100%; padding: 0 8px; font: 13px \"Segoe UI Variable Text\", system-ui, sans-serif; color: var(--ink, #16181b); background: var(--sheet, #fff); border: 1px solid var(--field, #858b95); border-radius: 2px; caret-color: var(--focus, #1d6fd8); } .ds-input:focus-visible { outline: 2px solid var(--focus, #1d6fd8); outline-offset: 2px; } .ds-input[aria-invalid=\"true\"] { border-color: var(--bad, #c0352b); box-shadow: 0 0 0 1px var(--bad, #c0352b); } .ds-msg { font-size: 11px; line-height: 1.35; color: var(--ink-3, #5d6470); min-height: 16px; }"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Section index; current item becomes a ruled sheet tile.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"true\">Overview</a><a href=\"#\">What-if</a><a href=\"#\">Scenario grid</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 2px; width: 220px; padding: 12px; background: var(--side, #e9edf2); } .ds-nav a { display: flex; align-items: center; min-height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 2px; color: var(--ink-2, #4b5260); text-decoration: none; font: 13px \"Segoe UI Variable Text\", system-ui, sans-serif; transition: background 180ms cubic-bezier(0.16,1,0.3,1); } .ds-nav a:hover { background: var(--hover, #f1f2f4); color: var(--ink, #16181b); } .ds-nav a[aria-current=\"true\"] { background: var(--sheet, #fff); border-color: var(--rule, #dcdfe4); color: var(--ink, #16181b); font-weight: 600; } .ds-nav a:focus-visible { outline: 2px solid var(--focus, #1d6fd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-option-selected",
+      "description": "Series filter; selected option is a sheet tile with a graphite underline.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Both</button><button role=\"radio\" aria-checked=\"false\">Men's</button><button role=\"radio\" aria-checked=\"false\">Women's</button></div>",
+      "css": ".ds-seg { display: inline-flex; padding: 2px; gap: 2px; background: var(--bg, #eef1f5); border: 1px solid var(--rule, #dcdfe4); border-radius: 2px; } .ds-seg button { height: 26px; padding: 0 10px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--ink-2, #4b5260); font: 500 12px \"Segoe UI Variable Text\", system-ui, sans-serif; cursor: pointer; } .ds-seg button:hover { color: var(--ink, #16181b); } .ds-seg button[aria-checked=\"true\"] { background: var(--sheet, #fff); border-color: var(--field, #858b95); color: var(--ink, #16181b); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink, #16181b); } .ds-seg button:focus-visible { outline: 2px solid var(--focus, #1d6fd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-good",
+      "description": "Status on its pale tint; descriptive results use a ruled neutral badge.",
+      "html": "<span class=\"ds-badge ds-good\">Proven</span> <span class=\"ds-badge ds-warn\">Not proven</span> <span class=\"ds-badge ds-bad\">Loss</span> <span class=\"ds-badge ds-desc\">Clears your cost</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 2px; font: 600 11px \"Segoe UI Variable Text\", system-ui, sans-serif; white-space: nowrap; } .ds-good { color: var(--good, #167a3a); background: var(--good-bg, #e7f4ec); } .ds-warn { color: var(--warn, #975a06); background: var(--warn-bg, #fbf1df); } .ds-bad { color: var(--bad, #c0352b); background: var(--bad-bg, #fbe9e7); } .ds-desc { color: var(--ink-2, #4b5260); background: var(--bg, #eef1f5); border: 1px solid var(--rule, #dcdfe4); font-weight: 500; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Ruled container on the sheet; no shadow.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h3>Group table</h3><p>Search, sort and open any group for detail.</p></div><div class=\"ds-panel-body\">Body</div></section>",
+      "css": ".ds-panel { background: var(--sheet, #fff); border: 1px solid var(--rule, #dcdfe4); border-radius: 2px; font: 14px/1.5 \"Segoe UI Variable Text\", system-ui, sans-serif; color: var(--ink, #16181b); max-width: 480px; } .ds-panel-head { padding: 16px 20px 0; } .ds-panel-head h3 { margin: 0; font-size: 16px; font-weight: 600; } .ds-panel-head p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2, #4b5260); } .ds-panel-body { padding: 16px 20px 20px; }"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "description": "Provenance frame: graphite-ruled, mono uppercase keys.",
+      "html": "<section class=\"ds-tb\"><div class=\"ds-tb-title\">Title block</div><dl><dt>Plan</dt><dd>6b9a211</dd><dt>Data</dt><dd>0e589332…aece</dd><dt>Revision</dt><dd>A · Base case</dd><dt>Status</dt><dd>Static snapshot</dd></dl></section>",
+      "css": ".ds-tb { width: 220px; border: 1px solid var(--ink, #16181b); border-radius: 2px; background: var(--sheet, #fff); font: 12px \"Segoe UI Variable Text\", system-ui, sans-serif; color: var(--ink, #16181b); } .ds-tb-title { padding: 8px 8px 6px; border-bottom: 1px solid var(--ink, #16181b); font: 600 11px ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.02em; } .ds-tb dl { display: grid; grid-template-columns: auto 1fr; margin: 0; } .ds-tb dt, .ds-tb dd { margin: 0; padding: 5px 8px; border-bottom: 1px solid var(--rule, #dcdfe4); } .ds-tb dt { color: var(--ink-3, #5d6470); border-right: 1px solid var(--rule, #dcdfe4); font: 11px ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.02em; } .ds-tb dl > :nth-last-child(-n+2) { border-bottom: 0; }"
+    },
+    {
+      "name": "Dimensioned Tolerance",
+      "kind": "custom",
+      "description": "Signature: limits as dimension lines with slash ticks over a hatched scale; 'you' marker below.",
+      "html": "<svg class=\"ds-dim\" viewBox=\"0 0 400 110\" width=\"400\" height=\"110\" role=\"img\" aria-label=\"Proven up to 13.5 cents, break-even 23.1 cents, your cost 0 cents\"><defs><pattern id=\"ds-h1\" patternUnits=\"userSpaceOnUse\" width=\"5\" height=\"5\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"5\" stroke=\"#c4c9d0\"/></pattern><pattern id=\"ds-h2\" patternUnits=\"userSpaceOnUse\" width=\"3.5\" height=\"3.5\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"3.5\" stroke=\"#8f959e\"/></pattern></defs><rect x=\"10\" y=\"56\" width=\"165\" height=\"16\" fill=\"#fff\"/><rect x=\"175\" y=\"56\" width=\"117\" height=\"16\" fill=\"url(#ds-h1)\"/><rect x=\"292\" y=\"56\" width=\"98\" height=\"16\" fill=\"url(#ds-h2)\"/><rect class=\"ds-axis\" x=\"10\" y=\"56\" width=\"380\" height=\"16\" fill=\"none\"/><line class=\"ds-d\" x1=\"10\" x2=\"175\" y1=\"16\" y2=\"16\"/><line class=\"ds-d\" x1=\"7\" x2=\"13\" y1=\"19\" y2=\"13\"/><line class=\"ds-d\" x1=\"172\" x2=\"178\" y1=\"19\" y2=\"13\"/><line class=\"ds-ext\" x1=\"175\" x2=\"175\" y1=\"20\" y2=\"56\" stroke-dasharray=\"2 2\"/><text class=\"ds-lab\" x=\"92\" y=\"12\" text-anchor=\"middle\">c* 13.5¢</text><line class=\"ds-d\" x1=\"10\" x2=\"292\" y1=\"38\" y2=\"38\"/><line class=\"ds-d\" x1=\"7\" x2=\"13\" y1=\"41\" y2=\"35\"/><line class=\"ds-d\" x1=\"289\" x2=\"295\" y1=\"41\" y2=\"35\"/><line class=\"ds-ext\" x1=\"292\" x2=\"292\" y1=\"42\" y2=\"56\" stroke-dasharray=\"2 2\"/><text class=\"ds-lab\" x=\"151\" y=\"34\" text-anchor=\"middle\">break-even 23.1¢</text><line x1=\"10\" x2=\"10\" y1=\"48\" y2=\"78\" stroke=\"#16181b\" stroke-width=\"2\"/><path d=\"M5 106l5 -8 5 8z\" fill=\"#16181b\"/><text class=\"ds-lab\" x=\"19\" y=\"107\">you 0.0¢</text></svg>",
+      "css": ".ds-dim { display: block; overflow: visible; background: var(--sheet, #fff); } .ds-axis { stroke: var(--rule-2, #c4c9d0); stroke-width: 1; } .ds-d { stroke: var(--ink, #16181b); stroke-width: 1; fill: none; } .ds-ext { stroke: var(--ink-3, #5d6470); stroke-width: 0.75; } .ds-lab { font: 12px ui-monospace, Consolas, monospace; fill: var(--ink, #16181b); paint-order: stroke; stroke: var(--sheet, #fff); stroke-width: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drawing Set",
+    "overview": "The page is a sheet from an engineering drawing set. A decision is drawn to tolerance: every limit that matters (the proven cost c*, the best-estimate break-even, the visitor's own cost) is a dimension line with slash end ticks and a monospaced measurement, laid over a scale whose \"not proven\" and \"loss\" spans are section-hatched. Every figure carries provenance in a title block (plan commit, data hash, formula check, revision, status), exactly as a drawing carries its revision table.\n\nThe material is cool drafting white behind white sheets, graphite ink, and 1px hairline rules. Depth comes from rules and sheet-on-ground contrast, not from shadow. Colour is rationed: two data series (the Men's and Women's e-mails) and three status colours; everything else is graphite. Density is that of a working product dashboard (13-14px body, 32px controls), not an editorial page.\n\nThe world refuses the KPI-grid-with-donuts default: no donuts, no gradient cards, no decorative colour. The build does keep a four-cell figure strip under the verdict; it is drawn as hairline-divided cells on the sheet, not as floating cards.",
+    "keyCharacteristics": [
+      "Dimension lines with architect's slash ticks and mono labels carry every limit.",
+      "Two hatch densities encode \"not proven\" (sparse, light) and \"loss\" (dense, darker); never colour alone.",
+      "A title block (mono uppercase keys, ink-ruled frame) states provenance.",
+      "1px hairlines everywhere; one 2px radius; shadow only on floating layers.",
+      "Colour only for the two e-mail series and good / warn / bad status.",
+      "Light and dark themes are the same drawing in negative; print forces pure black on white."
+    ],
+    "rules": [
+      { "name": "The Rationed Hue Rule", "body": "Chroma belongs to the two e-mail series, status and focus. Chrome (nav, panels, buttons, headings) is graphite and white. A new surface that adds a brand colour or a coloured card has left the drawing set.", "section": "colors" },
+      { "name": "The Same Drawing Rule", "body": "Every token has a light and a dark value on `[data-theme]`; components never hardcode a theme colour. Print overrides ink to #000 on #fff and keeps the series hues.", "section": "colors" },
+      { "name": "The Lettering Rule", "body": "Mono is for measurements and drawing annotations (dimension labels, title-block keys, check codes, the data hash), never for body text or headings. Uppercase appears only in that mono annotation role.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Every number is tabular (`font-variant-numeric: tabular-nums` on body and tables) so columns and moving what-if values do not jitter.", "section": "typography" },
+      { "name": "The Paper Doesn't Float Rule", "body": "Sheets, panels, cards and table cells never cast shadows. If it is part of the drawing it is ruled; only things laid on top of the drawing (overlays) lift.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** draw every limit or threshold as a dimension: 1px graphite line, slash end ticks, dashed extension line, mono label haloed in the sheet colour.",
+      "**Do** encode \"not proven\" and \"loss\" with the two hatches (5px light, 3.5px dark) and say it in words; hatching is the world's colour-free status channel.",
+      "**Do** give every figure provenance: link it to the title block or say where it comes from.",
+      "**Do** keep chrome graphite and white; reserve `series-mens` / `series-womens` for the two e-mails and status colours for status, always with an icon and words.",
+      "**Do** use 1px hairlines and `gap: 1px` grids for structure; use the one 2px radius.",
+      "**Do** keep a visible 2px focus-blue outline on every interactive element, including chart hit targets and grid cells.",
+      "**Do** grow controls to 40px and assumptions to a 44px toggle under 760px; provide a table view for every chart.",
+      "**Do** honour `prefers-reduced-motion` (all animation and transitions collapse to 0.01ms); motion is 180ms on `cubic-bezier(0.16, 1, 0.3, 1)`."
+    ],
+    "donts": [
+      "**Don't** add shadows, gradients or raised cards to anything that is part of the drawing; the float shadow is for overlays only.",
+      "**Don't** introduce donuts, gauges, or a brand accent colour; colour that is not series, status or focus does not belong.",
+      "**Don't** use mono or uppercase for body copy, headings or section labels above headings; mono uppercase is only the title-block / check-code annotation.",
+      "**Don't** let a hatch or a series hue be the only signal; pair it with text, an icon, or a dashed/solid change.",
+      "**Don't** use thicker borders or coloured side stripes for emphasis; switch the stroke to graphite instead.",
+      "**Don't** load web fonts or icon fonts; icons are inline 16px stroke SVG at 1.5 width."
+    ]
+  }
+}
