@@ -4,7 +4,7 @@ Helps a CRM team decide whether to send a marketing message, which version to se
 
 **[Live dashboard](https://paarth01.github.io/campaign-incrementality/dashboard.html)** · [Memo](MEMO.md) · [Excel workbook](campaign_breakeven.xlsx) · [Analysis plan](https://github.com/Paarth01/campaign-incrementality/blob/main/ANALYSIS_PLAN.md) · [Results summary](outputs/report.md)
 
-[![Screenshot of the live dashboard](docs/dashboard.png)](https://paarth01.github.io/campaign-incrementality/dashboard.html)
+[![Screenshot of the dashboard: a sidebar of sections, what-if inputs for margin, cost per message and opt-outs, and the verdict: send the Men's e-mail to everyone, keeping a random un-mailed holdout](docs/dashboard.png)](https://paarth01.github.io/campaign-incrementality/dashboard.html)
 
 ## In one minute
 
